@@ -101,3 +101,16 @@ dev 用の `docs/testing/scripts/onbs-2378-help-gate-check.mjs` と同じ 4 経�
 | Worker `help-gate-dev` | 残す（本移行 ONBS-2379 まで dev の確認に使う）か、上の 3 つと合わせて消す |
 | Cloudflare API トークン（`onbs-2378-help-gating`） | 失効（12/4 に自動で失効） |
 | Route53 の `help` の TTL | 300 に戻す |
+
+## 実施結果（2026-11-30）
+
+- 1〜4 は手順どおり。manage-api 5.120.0・manage-web 7.120.0
+- 5: 証明書は先に発行できず（トークンに SSL の権限がない）、夜間に切り替えた。**20:53〜21:00 の約 7 分、ヘルプが開けなかった**
+- 6: 本番の一般ユーザーで `ENV=prod node docs/testing/scripts/onbs-2378-help-gate-check.mjs` を通し、10/10 件 OK
+
+### 想定と違ったこと
+
+- **Super のドメイン一覧は、最後に足したドメインしか返さない。** `help-stg` を足したあとは `help.onboarding-app.io` が一覧から消えて見えたが、外れてはいなかった。`help-stg` を外すと READY で見えた
+- **Super の既定ドメインのリダイレクト（`redirectSubdomain`）が効かない。** 既定ドメイン `regional-hare.super.site` がヘルプの中身をそのまま返し、Worker を素通りできた。サイトの再公開でも直らなかった
+  - 既定ドメインを `x7k2m9q4.super.site` に変えた。新しい方は 404 を返し、中身は出ない
+  - ただし旧ドメインは、Super の配信（Vercel）のキャッシュから中身を返し続けている（キャッシュの経過時間が増え続けるだけで、待っても消えない。クエリを付けても同じキャッシュが返る）。Super のサポートに消してもらう

@@ -1,6 +1,7 @@
-// ONBS-2378: dev（help-stg × dev-manage）で、ヘルプページの Cookie 検証の経路を通す
+// ONBS-2378: ヘルプページの Cookie 検証の経路を通す。dev は help-stg × dev-manage、prod は help × manage
 //
-//   node docs/testing/scripts/onbs-2378-help-gate-check.mjs
+//   node docs/testing/scripts/onbs-2378-help-gate-check.mjs            # dev
+//   ENV=prod node docs/testing/scripts/onbs-2378-help-gate-check.mjs   # prod（一般ユーザーで通す）
 //
 // 1. 未ログインでヘルプを開く → 中継ページ → ログイン画面 → ログイン → 元のヘルプのページ
 // 2. Cookie が有効 → 管理画面を経由せずにそのまま表示
@@ -11,8 +12,10 @@ import fs from 'node:fs'
 import { ARTIFACT_DIR, loadCredentials } from './lib/env.mjs'
 import { launchBrowser, loginToManage, shoot } from './lib/manage.mjs'
 
-const HELP = 'https://help-stg.onboarding-app.io'
-const COOKIE_NAME = 'onb_help_dev'
+const ENV = process.env.ENV === 'prod' ? 'prod' : 'dev'
+const HELP = ENV === 'prod' ? 'https://help.onboarding-app.io' : 'https://help-stg.onboarding-app.io'
+const COOKIE_NAME = ENV === 'prod' ? 'onb_help' : 'onb_help_dev'
+const HELP_HOST_PREFIX = new URL(HELP).host
 const RETURN_KEY = 'help_return_url'
 
 const timer = setTimeout(() => {
@@ -21,10 +24,10 @@ const timer = setTimeout(() => {
 }, 180000)
 
 const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
-const dir = path.join(ARTIFACT_DIR, `${stamp}_onbs-2378-dev`)
+const dir = path.join(ARTIFACT_DIR, `${stamp}_onbs-2378-${ENV}`)
 fs.mkdirSync(dir, { recursive: true })
 
-const { manage } = loadCredentials('dev')
+const { manage } = loadCredentials(ENV)
 const { browser, context } = await launchBrowser({ credentials: manage })
 const results = []
 const check = (name, ok, detail = '') => {
@@ -52,7 +55,9 @@ try {
     const visited = trackNavigations(page)
     await page.goto(`${HELP}/faq`, { waitUntil: 'domcontentloaded' })
     await page.waitForURL((url) => url.pathname.startsWith('/login'), { timeout: 30000 })
-    const saved = await page.evaluate((key) => sessionStorage.getItem(key), RETURN_KEY)
+    // 戻り先は { url, savedAt } の JSON で預ける（15 分の期限つき）
+    const raw = await page.evaluate((key) => sessionStorage.getItem(key), RETURN_KEY)
+    const saved = raw ? JSON.parse(raw).url : null
     check('1-1 未ログインはログイン画面へ送られ、戻り先を預けている', saved === `${HELP}/faq`)
     check('1-2 中継ページを経由している', visited.some((v) => v.endsWith('/help-auth')))
 
@@ -82,7 +87,7 @@ try {
     const res = await page.goto(`${HELP}/tips`, { waitUntil: 'domcontentloaded' })
     check(
       '2-1 Cookie が有効なら管理画面を経由せずに表示する',
-      res?.status() === 200 && visited.every((v) => v.startsWith('help-stg.')),
+      res?.status() === 200 && visited.every((v) => v.startsWith(HELP_HOST_PREFIX)),
       `${res?.status()} ${visited.join(' → ')}`
     )
     await page.close()

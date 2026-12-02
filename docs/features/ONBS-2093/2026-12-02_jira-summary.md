@@ -35,7 +35,7 @@
 | onboarding-manage-api | `api/rest/functions/mng-v1-report/`（集計クエリ・CSV の置き場所）とテスト | [#948](https://github.com/stands/Onboarding-Manage-API/pull/948) |
 | onboarding-manage-web | `app/services/reportService.ts` のコメントのみ（動作の変更なし） | [#1279](https://github.com/stands/Onboarding-Manage-Web/pull/1279) |
 
-リリース順の制約はない（画面は集計タイプを送るだけで、行の単位を持っていない）。
+リリース順の制約はない（画面は `{ type: '', event: 'page_view', pivot: 'user' }` を送るだけで、行の単位を持っていない。集計タイプ `page_view_user` は Manage-API が組み立てる）。
 
 ## 調査中に見つけた別の問題
 

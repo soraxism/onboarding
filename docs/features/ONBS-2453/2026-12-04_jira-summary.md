@@ -24,16 +24,25 @@
 - 管理画面とエディタ拡張の期間の UI は、チップを押してパネルで選ぶ形に作り替えた。パネルの部品は管理画面で使い回せるよう切り出した（`molecules/DropdownChipPanel` / `atoms/RadioOptionList`）
 - デザインの検討: <https://claude.ai/artifact/GhjV9Po9L6rCFkytPjYJSZ>（管理画面は案B、エディタは案A を採用）
 
+## あわせて行う: カスタムイベントのページ URL の上限を 500 文字にする
+
+カスタムイベントを URL で設定するとき、比較方法に正規表現を選ぶと、条件を並べた URL が 100 文字に収まらない（ANA さんで約 190 文字。2026-12-04 に CS から依頼）。上限を 500 文字に広げる。
+
+- 上限を決めていたのは、管理画面の入力の検証（100 文字）と DB の列 `custom_events.url`（`varchar(100)`）の 2 か所。API には長さの検証が無かったので、500 文字の検証を足す
+- エディタ拡張にはカスタムイベントを作る画面が無い。配信 JS は URL の長さを見ていない
+
 ## 影響範囲
 
 | リポジトリ | 変更 |
 |---|---|
 | onboarding-web | 直近の期間の判定（新 TS・旧 JS の両方）、発生時刻の記録 |
-| onboarding-manage-web | 期間の UI（チップとパネル）、要約文、エラー文言 |
+| onboarding-manage-web | 期間の UI（チップとパネル）、要約文、エラー文言。カスタムイベントのページ URL の上限（500 文字） |
 | Onboarding-Editor-Extension | 期間の UI（チップと差し込みのパネル） |
-| onboarding-manage-api | 変更なし（条件の行は JSON のまま保存・配信される。カスタムイベントを消したときに行を取り除く処理は `custom_event_id` だけを見る） |
+| onboarding-manage-api | `custom_events.url` を `varchar(500)` に広げるマイグレーション、作成・更新の検証に 500 文字の上限。期間の条件の行は JSON のまま保存・配信されるので変更なし |
+| Onboarding-API-Next | ORM の `custom_events.url` の列定義を 500 にそろえる |
 
 ## 注意
 
 - **onboarding-web を先に本番へ出す**。古い配信 JS は `recent_unit` を読まないので、管理画面・エディタだけ先に出すと、直近・今日で保存した条件が「すべての記録」として判定される
+- **DB のマイグレーションは管理画面より先に流す**。画面だけ先に出すと、100 文字を超える URL の保存が、DB の設定によってエラーになるか、100 文字に切られる
 - 発生時刻の記録は onboarding-web のリリース時点から溜まり始める。リリース直後の「直近 N 時間」は、それより前の発生を数えない

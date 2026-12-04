@@ -6,13 +6,27 @@
 
 | 順 | リポジトリ | 理由 |
 |---|---|---|
+| 1 | DB マイグレーション（onboarding_db） | `custom_events.url` を 500 文字に広げる。画面と API より先に要る |
 | 1 | onboarding-web | 管理画面・エディタが保存する `recent_unit` / `recent_value` を読む側。先に出さないと、直近・今日で保存した条件が「すべての記録」として判定される |
-| 2 | onboarding-manage-web | 1 の配信 JS が本番の S3 に上がってから出す |
-| 2 | Onboarding-Editor-Extension | 同上。manage-web と順番の制約はない |
+| 2 | onboarding-manage-api | 1 のマイグレーションのあと。URL の検証を 500 文字にする |
+| 2 | Onboarding-API-Next | 1 のマイグレーションのあと。ORM の定義をそろえるだけで、順番の制約はほかに無い |
+| 3 | onboarding-manage-web | 1 の配信 JS が本番の S3 に上がり、1 のマイグレーションが済んでから出す |
+| 3 | Onboarding-Editor-Extension | 1 の配信 JS が本番の S3 に上がってから出す。manage-web と順番の制約はない |
 
-onboarding-manage-api は変更なし。
+DB マイグレーションと onboarding-web は互いに順番の制約がない。
 
 ## 手順
+
+### 1. DB マイグレーション
+
+人が流す。エージェントは DB のパスワードを扱わない。
+
+```bash
+mysql ... < onboarding-manage-api/mysql/migrations/20261204_widen_custom_events_url.sql
+```
+
+- `SHOW CREATE TABLE onboarding_db.custom_events` で、`url` が `varchar(500)` になったことを確かめる
+- 列を広げるだけなので、旧 API・旧画面には影響しない
 
 ### 1. onboarding-web
 
@@ -24,7 +38,12 @@ onboarding-manage-api は変更なし。
 6. Cloudflare のキャッシュが残る場合は、配信エンドポイントを prefix でパージする
 7. 本番の配信 JS に `onb_custom_event_occurrence_times_` の記録処理が入っていることを確かめる
 
-### 2. onboarding-manage-web
+### 2. onboarding-manage-api・Onboarding-API-Next
+
+1. それぞれ `feature/ONBS-2453` → `release` の PR（squash）。CodeRabbit は `@coderabbitai review` で明示的に呼ぶ
+2. `release` → `main` の PR（マージコミット）、`gh release create {X.Y.0} --target main`
+
+### 3. onboarding-manage-web
 
 1. `feature/ONBS-2453` → `release` の PR（squash）。PR の前に `/harness-branch` と `/migrate-audit` を通す
 2. `release` → `master` の PR（マージコミット）。Chromatic・typecheck のチェックが通ってからマージする
@@ -46,3 +65,4 @@ onboarding-manage-api は変更なし。
 - 本番の管理画面で、カスタムイベントの発生回数の条件を「直近 1 時間」で保存し、そのイベントを発生させたブラウザでポップアップが出ること
 - 同じ条件を「今日」「直近 1 日」「日付」「すべての記録」に切り替えて保存できること
 - エディタ拡張でも同じ条件を開き、期間のチップに保存した期間が出ること
+- 本番の管理画面で、カスタムイベントのページ URL に 100 文字を超える URL を入れて保存し、開き直すと切られずに出ること

@@ -126,7 +126,7 @@ docs/release/scripts/batch/stopped_by_rev.sh prod-format-cf-logs-batch prod-form
 | report-step-displayed | `every_twelve_hours_2` / `prod-report-step-displayed-batch` | `prod-report-step-displayed-batch` | 01:45・13:45 |
 | report-hint-displayed | `report-hint-displayed-batch` / `prod-report-hint-displayed-batch` | `prod-report-hint-displayed-batch` | 毎時 08分 |
 | report-guide-outcome | `prod-report-guide-outcome-batch-daily` / `prod-report-guide-outcome-batch` | `prod-report-guide-outcome-batch` | 04:30（45〜55分かかる） |
-| report-site-access | `prod-report-site-access-batch` / `prod-report-site-access-batch` | `prod-report-site-access-batch` | 05:00 |
+| report-site-access | `prod-report-site-access-batch` / `prod-report-site-access-batch` | `prod-report-site-access-batch` | 03:30 |
 | custom-event-summary | `prod-custom-event-summary-batch` / 同名 | `prod-custom-event-summary-batch` | 毎時 10分 |
 | ai-logs | `prod-ai-log-batch` / 同名 | `prod-ai-log-batch` | 02:00 |
 | ai-chat-logs | `prod-ai-chat-logs-batch` / 同名 | `prod-ai-chat-logs-batch` | 毎時 00分 |

@@ -661,6 +661,10 @@ chrome-agent stop          # 停止
 
 1. `chrome-agent start` で起動する
 2. **そのサイトに初めて入るときは、人にログインしてもらう。** エージェントはパスワードを入力しない。ログインはプロファイルに残るので、次からは不要
+   - **テスト環境（dev の管理画面・デモサイト）の BASIC 認証で止まったら、人に頼まず [docs/testing/README.md](docs/testing/README.md) を読んで通す。**
+     `docs/testing/scripts/lib` の `loadCredentials` で `credentials.local.md` から読み、`applyBasicAuthByHost` でリクエストに付ける。
+     値はスクリプトの中で使うだけにし、会話・ログ・ファイルに出さない
+   - BASIC 認証はプロファイルに残らず、Chrome を起動し直すたびに求められる。アプリのログインは残る
 3. Playwright でつなぐ。Playwright は `onboarding-e2e-test/node_modules/playwright` にある
 
    ```js
@@ -682,6 +686,7 @@ chrome-agent stop          # 停止
 - 使い終わったら止めておく。起動中は、手元のどのプロセスからでも操作できる
 
 **なぜこれを置くか**: 2026-11-26、TimeRex 向けのタグをいつもの Chrome で確かめた。Chrome の「リモートデバッグを許可」は接続のたびに許可のダイアログを出すうえ、接続に失敗したプロセスが残って何度もダイアログが出た。いつもの Chrome のログインがすべてエージェントに渡る点も避けたかった。
+2026-12-05、ONBS-2476 の dev の確認で BASIC 認証に止まり、手順書に通し方があるのに人へ入力を頼んだ。
 
 ## 朝会の報告まとめ
 

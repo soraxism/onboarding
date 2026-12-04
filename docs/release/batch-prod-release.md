@@ -53,6 +53,13 @@ echo y | bash scripts/push.sh prod report-event-summary >| push-report-event-sum
 - **`latest` を参照しているタスク定義は、push した時点で次の実行から新しいイメージに変わる。**
   手順 2 で日付タグに固定する
 - 対象のバッチ名は `scripts/push.sh` の `AVAILABLE_BATCHES`
+- **同じバッチを同じ日に2回出すときは、`TAG=YYYYMMDD.02` を付けて push する。** 何も付けないと
+  `YYYYMMDD.01` で push し直し、その日の1回目のリビジョンが指すイメージを上書きする。
+  `TAG` を付けたときは `latest` を付けない（指定したタグだけを push する）
+
+  ```bash
+  echo y | TAG=20261204.02 bash scripts/push.sh prod report-site-access >| push-report-site-access.log 2>&1
+  ```
 
 ## 2. タスク定義の新しいリビジョン
 

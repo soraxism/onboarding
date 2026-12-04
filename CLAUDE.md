@@ -348,6 +348,9 @@ gh api repos/stands/{repo}/pulls/{PR番号}/reviews \
 
 ### 2. release → main / master へのPR（リリース）
 
+**マージの前に、main / master で同じデプロイの CI が回っていないことを確かめる。** 回っていれば終わるのを待ち、
+結果を確かめてからマージする（「dev 環境へのデプロイ」の「デプロイの CI が回っているあいだは出さない」）。
+
 **main / master へマージする前に、Slack #onboarding-general（`C02RTKLL894`）へリリース内容を投稿する。**
 投稿前の確認は不要（リリースの指示が投稿の指示を兼ねる）。複数リポジトリの同時リリースは1投稿にまとめる。
 形式は次のとおり（[例](https://stands-inc.slack.com/archives/C02RTKLL894/p1795679748926149)）。
@@ -513,10 +516,29 @@ git -C {リポジトリ} worktree remove --force $WT   # 片付け
 git -C {リポジトリ} merge-base --is-ancestor {マージしたSHA} origin/develop && echo OK || echo 消えている
 ```
 
-push の前に次の 2 つを済ませる。
+push の前に次の 3 つを済ませる。
 
 1. **テストを流す**（`develop` 側の変更と衝突していないかの確認）
 2. 拡張機能のあるリポジトリでは **`ext-version-bump` で採番する**（下記）
+3. **同じデプロイの CI が回っていないことを確かめる**（下記「デプロイの CI が回っているあいだは出さない」）
+
+### デプロイの CI が回っているあいだは出さない（dev・prod 共通）
+
+**push やマージで動くデプロイの CI が、別の人・別のセッションの分で回っているあいだは、
+同じブランチへ push・マージしない。** dev（`develop` への push）も prod（main / master へのマージ）も同じ。
+後から出すと、デプロイが重なったり、先の分の結果を確かめないまま上書きしたりする。
+
+```bash
+# 出す前に、そのブランチで終わっていない run が無いかを見る
+gh run list -R stands/{repo} --branch develop --limit 5 \
+  --json status,conclusion,workflowName,displayTitle \
+  --jq '.[] | select(.status!="completed")'
+```
+
+- 回っていたら、**終わるのを待ち、結果（成否）を確かめてから**出す。失敗していたら、出す前にユーザーへ伝える
+- 待っているあいだに先方の分でブランチが進むので、出す直前に `fetch` し直し、
+  進んでいれば最新の `origin/develop`（main / master）の上でマージを作り直して、テストを流し直す
+- 複数リポジトリを出すときは、リポジトリごとに確かめる
 
 ### 3. 拡張機能の manifest バージョン
 

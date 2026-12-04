@@ -576,6 +576,21 @@ node .claude/skills/ext-version-bump/scripts/bump-version.mjs --dry-run
 gh run list --branch develop --limit 3
 ```
 
+### 5. 動作確認を始める前に
+
+**dev で動作確認を始める前に、[docs/testing/README.md](docs/testing/README.md) と
+[manual-test-runbook.md](docs/testing/manual-test-runbook.md) を読み、確認項目を
+`docs/features/{Jiraチケット番号}/{YYYY-MM-DD}_test-checklist.md` に書いてから操作する。**
+
+- 操作してよいのは検証用プロダクト（247 / 248）の中だけ。ほかのプロダクトのデータは作らない・触らない
+- 作るものは `[自動検証] {チケット番号}_{YYYYMMDD}_{用途}` の名前にし、確認が終わったら消す
+- エンドユーザー側の変更は、新旧両方のデモサイトで確かめる
+- スクリプトは `docs/testing/scripts/lib` を使う
+
+**なぜこれを置くか**: 2026-12-04、ONBS-2453 で方針を読まずに dev の確認を始め、検証用でないプロダクトに
+カスタムイベントを作り、既存のポップアップの条件を触る案まで出した。方針への案内は「ドキュメントの残し方」に
+あったが、手を動かしていたこの節には無かった。
+
 ## ドキュメントの残し方
 
 置き場所と命名の詳細は [README.md](README.md) にある。

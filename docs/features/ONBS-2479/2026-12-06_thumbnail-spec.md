@@ -11,7 +11,7 @@ onboarding-web の webpack の entry を 1 つ足し、`window.OnbThumbnail` を
 | ソース | `src/thumbnail/index.ts`（エントリ）・`src/thumbnail/convert.ts`（データの変換） |
 | 出力 | `build/{dev,prod}/s3/onboarding-thumbnail.js` |
 | S3 のキー | `js/onboarding-thumbnail.js`（dev は dev-assets、本番は assets） |
-| 版 | `window.OnbThumbnail.version`。ビルドしたコミットの短い SHA。撮影 Lambda がハッシュに入れる |
+| 版 | `window.OnbThumbnail.version`。ビルドしたコミットの短い SHA。撮影ログ用で、撮影 Lambda のハッシュにはバンドルの中身の sha256 を入れる |
 
 ### 1-1. `render()`
 
@@ -36,7 +36,7 @@ window.OnbThumbnail.render(params: {
 
 - 1 ページで 1 回だけ呼ぶ。撮るものごとにページを開き直す
 - ポップアップは `type: 'step'` に `meta.tourType: 'POPUP'` を付けて呼ぶ
-- データの `target` が空でないステップ・ヒント・フロートは、撮影ページの目印の要素（`#onb-thumb-target`）に差し替えて描く
+- ステップは、データの `target` が空でなければ撮影ページの目印の要素（`#onb-thumb-target`）に差し替えて描き、空ならモーダルのまま描く。ヒント・フロートは `target` が空でも目印の要素に向けて描く。対象を決めていない作りかけの施策にもサムネイルが要るため
 - CSS を `<style>` に入れるときは、先頭の BOM を取り除く
 - 撮る範囲の画像の読み込みと、位置・大きさ・不透明度が落ち着くのを待ってから返す
 - 送信先（計測・API・WebSocket）は env で名前解決できないドメインに向ける。撮影側でも assets への GET 以外を遮断する
@@ -48,7 +48,7 @@ window.OnbThumbnail.render(params: {
 - 目印の要素 `<div id="onb-thumb-target">`（試作の `scripts/thumbnail-poc/harness.html` と同じ位置と大きさ）
 - `<script src>` でサムネイル用ビルド
 
-画面は幅 1280px・高さ 2000px、`deviceScaleFactor` は 2 にする。高さを 2000px にするのは、カードの最大の高さ（画面の高さ − 20px）で長いステップが切れないため。
+画面は幅 1280px・高さ 2000px、`deviceScaleFactor` は 2 にし、背景は透明で撮る。高さを 2000px にするのは、カードの最大の高さ（画面の高さ − 20px）で長いステップが切れないため。
 
 ## 2. 画像と `manifest.json`
 
@@ -89,7 +89,7 @@ Onboarding-Screenshot-Api を作り直す。今の `addScreenshotTaskQueue`（`P
 ### 3-1. きっかけ
 
 - assets バケットの EventBridge への通知を使う（dev は有効、本番は有効にする）
-- EventBridge のルール: `Object Created`、キーが `guides/` で始まり、`steps_preview.json`・`hint_preview.json`・`onb-float_preview.json` のどれかで終わるもの
+- EventBridge のルール: `Object Created`、キーが `guides/tours/*/steps_preview.json`・`guides/hints/*/hint_preview.json`・`guides/onb-floats/*/onb-float_preview.json`・`guides/tours/*/makeup_preview.css` のどれかに当たるもの。`makeup_preview.css` は管理画面からは編集できないが、社内で S3 に直接置き換えることがあるので入れる
 - ルールの宛先は SQS。撮影 Lambda は SQS から受ける
 - 同時に動く数は、イベントソースマッピングの `MaximumConcurrency` で抑える
 - 失敗したメッセージは例外を投げて SQS の再試行に乗せ、決まった回数で DLQ に送る
@@ -99,9 +99,9 @@ Onboarding-Screenshot-Api を作り直す。今の `addScreenshotTaskQueue`（`P
 1. キーから施策の種類と ID を取る。同じバッチに同じ施策が複数あれば 1 回にまとめる
 2. S3 から最新の `*_preview.json` を読む（イベントの時点のものではなく、処理する時点のもの）。ツアーは `makeup_preview.css` も読む
 3. DB から `meta` に要る値を読む（ツアーの種類・ポップアップのタイトル、フロートの名前・余白、プロダクトのロゴの設定）。施策が見つからない・削除済みなら何もしない
-4. 撮るものごとにハッシュを計算する。ハッシュに入れるのは、撮るものの JSON（ステップならそのステップ、ヒントならその子）、見た目を変える施策全体の設定（`settings.styles` などのスタイル・`customCss`・`meta`）、テーマ CSS、サムネイル用ビルドの版
+4. 撮るものごとにハッシュを計算する。入れるのは、撮るものの JSON（ステップならそのステップとゴールの中の位置、ヒントならその子）、施策全体の `settings`・`customCss`・`meta`、テーマ CSS、サムネイル用ビルドの中身の sha256、撮影側の版の定数。`screenshotUrl` は入れない（今の Screenshot-Api が書き戻しても撮り直しにならないように）
 5. `manifest.json` を読み、ハッシュが同じものは飛ばす
-6. 残ったものを撮り、画像を上書きする
+6. 残ったものを撮り、画像を上書きする。撮り終えたら JSON の ETag を確かめ、撮っているあいだに保存し直されていれば書かない（次のイベントに任せる）
 7. `manifest.json` を書き直す
 8. 施策一覧の画像（ツアーはイントロ、ポップアップは先頭のステップ、ヒントは各子、フロートはグループ）が撮り直されたときだけ、DB を更新する。`screenshots` に行を足し（`url` は `?v=` 付きの URL）、`tours.screenshot_id`・`hint_widgets.screenshot_id`（`hint_widget_id` で引く）・`onb_float_groups.screenshot_id` を書き換える。履歴テーブルと `updated_at`・`updated_by` には触らない
 
@@ -113,11 +113,11 @@ Onboarding-Screenshot-Api を作り直す。今の `addScreenshotTaskQueue`（`P
 | `THUMBNAIL_BUNDLE_KEY` | サムネイル用ビルドのキー。既定は `js/onboarding-thumbnail.js` |
 | `ASSETS_URL`・`S3_BUCKET_ASSETS` | 今と同じ |
 
-サムネイル用ビルドとテーマ CSS は、起動時に S3 から読んで `/tmp` に持つ。
+サムネイル用ビルドとテーマ CSS は S3 から読んでメモリに持ち、呼び出しのたびに ETag で上げ直しを確かめる。ポップアップかどうかは `popups` テーブルの行の有無、タイトルは `tours.name` で取る。DB は作った直後の施策を読み落とさないよう、書き込み用のインスタンスから読む。
 
 ### 3-4. 既存の施策の撮り直し
 
-一度だけ、全施策の `*_preview.json` のキーを SQS に入れるスクリプトを用意する。キューに入れる速さと `MaximumConcurrency` で負荷を抑える。
+一度だけ、全施策の `*_preview.json` のキーを SQS に入れるスクリプト（`app/scripts/enqueue-all-thumbnails.mjs`）を用意する。既定は数えるだけで、`--send` で入れる。キューに入れる速さと `MaximumConcurrency` で負荷を抑える。影で撮った画像は中身が同じなので、`THUMBNAIL_DB_WRITE` を true にしたあとは `--sync-db` を付けて流し、撮り直しを飛ばしたものも DB に書く。
 
 ## 4. エディタ拡張
 

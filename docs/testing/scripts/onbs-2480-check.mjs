@@ -13,7 +13,7 @@
 import { loadCredentials, loadPlaywright } from './lib/env.mjs'
 import { getEnv, applyBasicAuthByHost, openGuideList, buildTourName } from './lib/manage.mjs'
 
-setTimeout(() => { console.error('global timeout'); process.exit(2) }, 10 * 60 * 1000)
+setTimeout(() => { console.error('global timeout'); process.exit(2) }, 18 * 60 * 1000)
 
 const ENV = getEnv('dev')
 const product = ENV.products.next
@@ -53,6 +53,15 @@ const createGuide = async (kind, name, startUrl, apiPath) => {
 }
 
 try {
+  // ログインが切れていたら、人がログインするのを待つ（WAF がヘッドレスのログインを止めるため）
+  await page.goto(new URL('/guides', c.manage.url).href, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(4000)
+  if (/\/login/.test(new URL(page.url()).pathname)) {
+    console.log('ログイン待ち（エージェント用の Chrome でログインしてください）')
+    await page.waitForURL((u) => !/\/login/.test(u.pathname) && !/two-factor|tfa|auth/.test(u.pathname), { timeout: 8 * 60 * 1000 })
+    await page.waitForFunction(() => !!localStorage.getItem('api_token'), null, { timeout: 60000 })
+    console.log('ログインを確認した')
+  }
   await openGuideList(page, product, c.manage, ENV.accountName)
   await page.waitForLoadState('networkidle').catch(() => {})
   await page.waitForTimeout(3000)

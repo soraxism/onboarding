@@ -265,7 +265,7 @@ feature / hotfixes ブランチ
 ### 0-1. 同じリポジトリを触っている別のセッションへ先に連絡する
 
 **release へ入れる前と、release → main / master をマージする前に、同じリポジトリを触っている別の Claude セッションを探して一言送る。**
-配信 JS を S3 へ上げてもらう前も同じ。管理画面（`onboarding-manage-web`・`onboarding-manage-api`）は、複数のセッションが並行して改修していることが多い。
+配信 JS を S3 へ上げてもらう前にも送る。管理画面（`onboarding-manage-web`・`onboarding-manage-api`）は、複数のセッションが並行して改修していることが多い。
 
 1. `ListAgents` でセッションの一覧を見て、同じリポジトリを触っていそうなセッションを探す（名前で分からなければ聞く）
 2. `SendMessage` で、出すもの（チケット・PR）と時刻、release に入っているものを伝える

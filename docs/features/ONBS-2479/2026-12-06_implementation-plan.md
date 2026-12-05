@@ -58,12 +58,14 @@ flowchart LR
 | Onboarding-Screenshot-Api | 撮影 Lambda を作り直す。EventBridge のルールと SQS を serverless.yml に足す。`manifest.json` とハッシュでの撮り直しの省略。影で動かす切り替え。`onboarding-html-template` での組み立てと、JSON・履歴テーブルへの書き込みと、`POST /screenshots` を消す | 6〜8 日 |
 | Onboarding-Editor-Extension | ツリーの画像を `manifest.json` から引く。`manifest.json` がなければ JSON の `screenshotUrl`、それもなければ既定の画像を出す | 1〜2 日＋審査 |
 | onboarding-manage-api | `request_screenshot_api` の呼び出し 25 か所と `lib/screenshots.py`（rest・websocket）、`/file/upload` の screenshot の分岐を消す | 1〜2 日 |
-| onboarding-manage-web | `useScreenshot`、詳細画面の `?type=new`・`?thumbnail=update` の処理、「サムネイルを更新」、localStorage の受け渡し、回帰テストの記述を消す。未作成時の文言を直す。リポジトリのハーネス（`/harness-branch`・`/migrate-audit`）を通す | 2〜3 日 |
+| onboarding-manage-web | `useScreenshot`、詳細画面の `?type=new`・`?thumbnail=update` の処理、「サムネイルを更新」、localStorage の受け渡し、回帰テストの記述を消す。未作成時の案内を直す ※3。リポジトリのハーネス（`/harness-branch`・`/migrate-audit`）を通す | 2〜3 日 |
 | assets バケット（本番） | EventBridge への通知を有効にする | 設定のみ |
 
 dev での確認と、本番での影の運用・切り替えに、あわせて 4〜5 日を見る。
 
 ※1 試作で入れた 4 つの処理を入れる。テーマ CSS の BOM を取り除く、データの `target` で目印の要素に差し替える、画像の読み込みを待つ、撮影ページの画面を縦に長くする、の 4 つになる。`MainOnbd` のオプションは既定で今の動きのままにし、顧客向けの配信 JS は新旧両方のデモサイトで回帰確認する。
+
+※3 施策一覧のカードの「サムネイルがありません。［サムネイルを更新］で生成されます。」（`app/components/base/ContentCapture/CardEmpty.vue`。ボタンを文中に埋め込んでいる）は、手動の導線をなくすので書き換える。ヒントだけが使っている「サムネイルがありません。編集が行われた際に自動で生成されます。」（`app/components/common/CardItem/index.vue:66`）に、全施策でそろえる。作成中の通知の文言（`message.ts` の `CREATE_THUMBNAIL_IN_PROGRESS`）も消す。
 
 ## 3. 出す順番
 

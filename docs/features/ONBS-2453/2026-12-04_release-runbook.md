@@ -34,6 +34,13 @@ mysql ... < onboarding-manage-api/mysql/migrations/20261204_widen_custom_events_
 
 - `SHOW CREATE TABLE onboarding_db.custom_events` で、`url` が `varchar(500)` になったことを確かめる
 - 列を広げるだけなので、旧 API・旧画面には影響しない
+- **済み（2026-12-06 0:10 ごろ、空さん）。** 本番の列は `COLLATE utf8mb4_general_ci` と明示されていたため、ファイルの SQL に `COLLATE` を足して流した（`MODIFY` は定義を置き換えるので、無いとテーブルの既定の照合順序に戻るおそれがある）。流した SQL:
+  ```sql
+  ALTER TABLE `onboarding_db`.`custom_events`
+  MODIFY COLUMN `url` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'ページURL';
+  ```
+  流した後、`url` が `varchar(500)`・`utf8mb4_general_ci` であることを確認。アナリティクス対応セッションへ連絡済み
+- 残り: リポジトリのマイグレーションのファイルを上の SQL に直す。dev の `url` の照合順序が変わっていないかを、dev DB を起動したときに確かめる
 
 ### 1. onboarding-web
 

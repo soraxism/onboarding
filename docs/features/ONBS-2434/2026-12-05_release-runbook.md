@@ -1,0 +1,94 @@
+# ONBS-2434 本番リリースの手順
+
+新しい表を作り、過去ぶんを入れてから API を出す。API を先に出すと、表が空のあいだサマリーとイベント別集計の端末数などが 0 になる。
+
+| 順 | リポジトリ | やること | 本番への影響 |
+|---|---|---|---|
+| 1 | onboarding-manage-api | マイグレーションで表を作る（中身は空） | なし（まだ誰も読まない） |
+| 2 | onboarding-batch | release → main、タグ、イメージ push、タスク定義の新しいリビジョン | なし（ルールは古いリビジョンのまま） |
+| 3 | onboarding-batch | 新しいリビジョンで `prev-visits` を流し、過去ぶんを作る | Athena と report_db の書き込みが増える |
+| 4 | onboarding-batch | 過去ぶんを確かめ、日次ルールを新しいリビジョンへ切り替える | 翌朝 04:30 から直近 8 日を毎日作り直す |
+| 5 | onboarding-manage-api | release → main（API のデプロイ） | 画面が新しい表を読む |
+
+Slack #onboarding-general への告知は、2 と 5 の main へのマージの前に 1 投稿でまとめて出す。「リリース完了です」は 5 の確認のあとに返す。
+
+## 0. 前に確かめること
+
+- 本番の施策成果バッチは `prod-report-guide-outcome-batch:5` で、イメージは 4.16.0 の `20261116.01`
+  - 4.16.0 のあと main に入った共通部分は `src/common/log_iceberg/`（新規）と `pd_utils.py` だけで、施策成果バッチ（`common.classes.athena`・`db`・`logger`）は読まない
+  - 新しいイメージには施策成果バッチの変更として ONBS-2434 だけが入る
+- 両リポジトリの release に、ほかの人のコミットが入っていないかを `git log origin/main..origin/release` で確かめる
+- 時間帯は、施策成果の日次（04:30）・ポップアップの集計（01:45・13:45）と重ならない日中にする
+
+## 1. 表を作る
+
+`mysql/migrations/20261205_create_custom_event_fire_by_prev_visit.sql` を本番の report_db（writer）に流す。空の表を作るだけなので一瞬で終わる。サイトアクセスのタスク定義に SQL を埋め込んで流す。接続先が本番の writer でなければ止まるようにしておく。
+
+```sql
+-- 確認
+SELECT partition_name, partition_description FROM information_schema.partitions
+WHERE table_schema = 'onboarding_report_db' AND table_name = 'custom_event_fire_by_prev_visit';
+-- → p20210101 の 1 行
+```
+
+## 2. バッチのリリース
+
+[docs/release/batch-prod-release.md](../../release/batch-prod-release.md) の 1〜2 に沿う。
+
+1. onboarding-batch の release → main を merge commit でマージし、`gh release create` でタグを打つ（feature を含むので 4.21.0）
+2. タグから detached のワークツリーを切り、`echo y | bash scripts/push.sh prod report-guide-outcome` で push する（その日 2 回目なら `TAG=YYYYMMDD.02`）
+3. `docs/release/scripts/batch/register_td.sh prod-report-guide-outcome-batch <日付タグ>` でリビジョン 6 を作る
+
+日次ルールはリビジョン 5 を固定で参照しているので、push しただけでは本番は変わらない。
+
+## 3. 過去ぶんを作る
+
+リビジョン 6 で、command を上書きして 1 回流す。`rule_target.sh run` は command を上書きできないので、ルールのネットワーク設定を読んで `run-task` を直接叩く（dev でも同じ形で流した）。
+
+```bash
+NC=$(aws events list-targets-by-rule --rule prod-report-guide-outcome-batch-daily \
+  --query 'Targets[0].EcsParameters.NetworkConfiguration.awsvpcConfiguration' --output json)
+NET=$(python3 -c "import json,sys;n=json.loads(sys.argv[1]);print(json.dumps({'awsvpcConfiguration':{'subnets':n['Subnets'],'securityGroups':n['SecurityGroups'],'assignPublicIp':n.get('AssignPublicIp','DISABLED')}}))" "$NC")
+aws ecs run-task --cluster prod-report-guide-outcome-batch --launch-type FARGATE \
+  --task-definition prod-report-guide-outcome-batch:6 --network-configuration "$NET" --started-by ONBS-2434-backfill \
+  --overrides '{"containerOverrides":[{"name":"prod-report-guide-outcome","command":["python","report-guide-outcome.py","prev-visits","<開始日>","<終了日>"]}]}'
+```
+
+- 開始日は、画面で遡れる 92 日と前期間の 31 日より前にする。リリース日から 130 日ほど前（12/7 なら 2026-07-30）
+- 終了日はリリースの前日
+- **古い日から 1 日ずつ作る（`prev-visits` がその順に流す）。** RANGE パーティションは末尾より上にしか足せない
+- 所要時間の見込み: 1 日ぶんで 31 日ぶんのログ（約 1.6GB）を読む。dev は 1 日 3.5 秒だった。本番は 1 日 30〜60 秒、全体で 1〜2 時間とみている
+- 途中で失敗したら、失敗した日から流し直す。同じ日は DELETE してから入れ直すので、重ねて流しても値は変わらない。ただし、失敗した日より新しい日のパーティションができていたら、その日から先を消してから流す
+
+```sql
+-- 確認（reader）。日数と、上位のプロダクトの値
+SELECT COUNT(DISTINCT date), MIN(date), MAX(date), COUNT(*) FROM onboarding_report_db.custom_event_fire_by_prev_visit;
+```
+
+上位 5 プロダクト（148・173・293・97・152）の直近 30 日を、新しい表の足し上げと `custom_event_fire_by_user` の `COUNT(DISTINCT)` で比べ、発火回数・端末・ユーザー・グループが一致することを確かめる。reader で、1 本 60 秒の上限を付けて流す。
+
+## 4. 日次ルールを切り替える
+
+```bash
+docs/release/scripts/batch/rule_target.sh switch prod-report-guide-outcome-batch-daily \
+  prod-report-guide-outcome-batch prod-report-guide-outcome-batch:6 --dry-run   # 差分が TaskDefinitionArn だけか見る
+docs/release/scripts/batch/rule_target.sh switch prod-report-guide-outcome-batch-daily \
+  prod-report-guide-outcome-batch prod-report-guide-outcome-batch:6
+```
+
+翌朝 04:30 の実行で、直近 8 日の新しい表が作り直され、`finalize done` まで通ることをログで確かめる。
+
+## 5. API のリリース
+
+onboarding-manage-api の release → main を merge commit でマージし、タグを打つ（feature を含むのでマイナー +1）。デプロイの CI が終わったら確かめる。
+
+| 項目 | 確かめ方 |
+|---|---|
+| 391・392 のカスタムイベントレポートが 200 で返る | 画面（一般ユーザーで開けなければ管理者で） |
+| 実データでサマリー・イベント別集計が返る | 画面（管理者で自社プロダクト「オンボーディング管理画面」を閲覧のみ） |
+| 148 のサマリー・イベント別集計が打ち切られない | 監査ログ・Lambda の REPORT（顧客のプロダクトなので画面は開かない） |
+
+## 戻すとき
+
+- API: 1 つ前のタグの main へ戻す。新しい表は残っても害はない
+- バッチ: 日次ルールをリビジョン 5 へ戻す。新しい表は更新が止まるだけ

@@ -7,7 +7,7 @@
 | 1 | onboarding-manage-api | マイグレーションで表を作る（中身は空） | なし（まだ誰も読まない） |
 | 2 | onboarding-batch | release → main、タグ、イメージ push、タスク定義の新しいリビジョン | なし（ルールは古いリビジョンのまま） |
 | 3 | onboarding-batch | 新しいリビジョンで `prev-visits` を流し、過去ぶんを作る | Athena と report_db の書き込みが増える |
-| 4 | onboarding-batch | 過去ぶんを確かめ、日次ルールを新しいリビジョンへ切り替える | 翌朝 04:30 から直近 8 日を毎日作り直す |
+| 4 | onboarding-batch | 過去ぶんを確かめ、新しいリビジョンで日次と同じ処理を 1 回流してから、日次ルールを切り替える | 翌朝 04:30 から直近 8 日を毎日作り直す |
 | 5 | onboarding-manage-api | release → main（API のデプロイ） | 画面が新しい表を読む |
 
 Slack #onboarding-general への告知は、2 と 5 の main へのマージの前に 1 投稿でまとめて出す。「リリース完了です」は 5 の確認のあとに返す。
@@ -68,6 +68,13 @@ SELECT COUNT(DISTINCT date), MIN(date), MAX(date), COUNT(*) FROM onboarding_repo
 上位 5 プロダクト（148・173・293・97・152）の直近 30 日を、新しい表の足し上げと `custom_event_fire_by_user` の `COUNT(DISTINCT)` で比べ、発火回数・端末・ユーザー・グループが一致することを確かめる。reader で、1 本 60 秒の上限を付けて流す。
 
 ## 4. 日次ルールを切り替える
+
+切り替える前に、リビジョン 6 で日次と同じ処理（引数なし）を手で 1 回流す。施策成果のバッチは、ある日の処理の中で 1 本でもクエリが失敗すると、その日の施策成果すべてを失敗として扱い、メタも進めない。新しいクエリが本番で通ることを、定期実行に載せる前に確かめておく。
+
+- 3 の `run-task` から `--overrides` を外して流す。直近 8 日を作り直すだけなので、04:30 の実行と同じ結果になる
+- いまの日次は 61 分かかる。新しいクエリのぶん 5〜10 分増える見込み
+- ポップアップの集計（13:45）と重なっても止める必要はない。重い処理はほとんど Athena 側で動く
+- `finalize done` で終わり、終了コードが 0 であることを確かめてから切り替える
 
 ```bash
 docs/release/scripts/batch/rule_target.sh switch prod-report-guide-outcome-batch-daily \

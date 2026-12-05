@@ -1,0 +1,75 @@
+ツアーID,巻き戻り日時(JST),直前の保存からの秒数,消えた変更の種類と件数,消えた葉の数,今のsteps_previewの状態,消えたままの葉,戻った葉,別の値になった葉,公開版の状態,欠けたまま公開した期間(日),欠けた公開の開始(JST),欠けた公開の解消(JST),消える直前の版 v_{i-1} VersionId,巻き戻りの版 v_i VersionId,今の版 VersionId,巻き戻り後の利用者の保存回数,巻き戻り後の撮影の書き込み回数,復旧の目安
+1026,2026-09-28 09:37:16,1,ステップの削除が戻った 1,19,一部戻った,14,0,5,欠けたまま公開（今も）,64.6,2026-10-02 11:45:45,,rzLxe1f4xTOBQbypdyLHlznyuBr4YtRw,1_AFZQMYwcnK5TVez6ilaBWT7zvWSW5g,jjWFnnmHyNezyxqYwWElqk4tME8XaZ4a,70,19,差分だけを当てる
+2813,2026-09-29 18:13:09,2,ゴールの並び・親子が古い 2,4,消えたまま,4,0,0,欠けたまま公開（今も）,67.4,2026-09-29 18:16:16,,ZJTTs9dyWN4PLJxuBJeVGfN.MIsZIt.d,dpU1Kpqn1fz7kMIxXShWa8pFVT5NilK6,QQ_.EPFAjzmTPoSIgwqPU.oiq_Cf_ppw,58,48,差分だけを当てる
+5172,2026-09-30 10:41:59,3,ステップの削除が戻った 1,19,一部戻った,17,0,2,欠けたまま公開（今も）,66.7,2026-09-30 11:16:40,,FnD97UObzvQurbes49XACrCHbTHnBRIj,gV2DXqyAAEOso3l5.kJhXLpu.qLpcNr1,C1hKnmItjrYL.kWZqQ3xnM0X8.OM.5c2,477,333,差分だけを当てる
+5172,2026-11-12 15:23:53,2,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,22,2,3,巻き戻り後の公開なし,,,,OmLy5bj9jKDrWHmdVMM2d4ljHg8pYztW,95lVJ0g6QeDsG1IDZy8ilGDxcua.sWvO,C1hKnmItjrYL.kWZqQ3xnM0X8.OM.5c2,388,278,差分だけを当てる
+5172,2026-11-12 15:42:17,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,urSfDRW_wsaqFpwEt9xVe7Zzgfanj_7a,9OpH3JL2KBOUn6dkq_NIFbTIArIQsp3t,C1hKnmItjrYL.kWZqQ3xnM0X8.OM.5c2,374,265,差分だけを当てる
+5172,2026-12-03 17:26:08,0,ゴールの並び・親子が古い 3,5,一部戻った,1,4,0,巻き戻り後の公開なし,,,,HxaQFWfRYPCATcRQM9WlEa6DJETGvGJa,p6dxEthvURYfYmTp3CUEBZPoucNOG6a5,C1hKnmItjrYL.kWZqQ3xnM0X8.OM.5c2,2,4,差分だけを当てる
+5725,2026-09-18 12:42:34,3,ステップの削除が戻った 1,19,一部戻った,17,0,2,欠けたまま公開（今も）,78.4,2026-09-18 18:00:16,,4hN_IZ15mN9lNJRFIlk88TeOMmHKdAFX,qq1MxvPTQTWS4Rdxofq1tXZ4qw64o_cn,jFwZ2kUqUziuSoI.8vY1tSRyjcA6fSM3,86,16,差分だけを当てる
+7055,2026-11-28 21:32:40,0,ステップ本文の値が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,7.2,2026-11-28 21:33:33,,fFno13fTU5KSpluIujmdHz7ZF48Y1BCM,DBfAm6AeCLpHH0q5.EWgZVEnSvHXwHeD,6Jm0wZpIU4YSokKMOKNNNr6s1opktg..,1,1,差分だけを当てる
+8455,2026-11-16 16:11:58,2,ステップ本文の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,3QHFt.qawnTCFq.PxOlP0mQdaVj8xXpN,PZx7mGmz5JvLuaJRCUZHK2h_XN_6jp_1,6fEB6cu4tcNTmCvqfbv24C6NBP_tVlYC,0,1,v_{i-1} に戻せそう
+8730,2026-09-08 16:16:35,0,ステップの削除が戻った 1,19,一部戻った,15,0,4,欠けたまま公開（今も）,82.6,2026-09-14 12:28:38,,Hi5Sr0uU5S6ghQrTYOadgqgV5k1_sLpO,BfvUclTexn.8YNpFJISG86718qzaE0U5,khqZS38WgOilu_o6HLs0ZH9PvS.BQZ.w,404,214,差分だけを当てる
+8730,2026-09-08 16:49:10,0,ゴールの並び・親子が古い 2,4,一部戻った,2,2,0,欠けたまま公開（今も）,82.6,2026-09-14 12:28:38,,dyA88tXCZARoSCoNAfJGDhrmXfmFoa1W,75YSeFsa62KPnHsUC9ykZSMYrkdflNIO,khqZS38WgOilu_o6HLs0ZH9PvS.BQZ.w,383,203,差分だけを当てる
+8730,2026-09-14 04:16:19,0,ステップの削除が戻った 1,19,一部戻った,17,0,2,欠けたまま公開（今も）,82.6,2026-09-14 12:28:38,,XL_FAEmX4Zo3Aozj0_I7gHIHLLmcxWvw,VgDMjVE.1G7rC4wHsCCLMq4UdX8dyuzi,khqZS38WgOilu_o6HLs0ZH9PvS.BQZ.w,270,161,差分だけを当てる
+8883,2026-10-02 13:41:43,1,ステップの削除が戻った 1,19,一部戻った,14,0,5,欠けたまま公開（今も）,53.6,2026-10-13 12:25:21,,4NKcwcWNc_7DhAdEDXlNMxpA_bjlsMow,Z.lUNwRKYonDu0QJf.lXmZsEtA1SNDG3,M4shzcTyIhr03OiBWaTiloeAyX3NOo5f,2033,835,差分だけを当てる
+8883,2026-10-02 13:41:43,0,ステップの追加が消えた 1 / ステップの削除が戻った 1,38,一部戻った,33,0,5,欠けたまま公開（今も）,53.6,2026-10-13 12:25:21,,CHpntQairFSlYP7SDsX9ArOMYaIQlSsz,4SlIf0pEVdwnLId3q_4WYx1hRxf6L24P,M4shzcTyIhr03OiBWaTiloeAyX3NOo5f,2033,833,差分だけを当てる
+8883,2026-10-08 11:45:13,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,欠けたまま公開（今も）,53.6,2026-10-13 12:25:21,,2XQFqDa8j1hlIZAUUAOuKakAQ3IL0vAF,netje_PE2cmOEIOSMBjVVM0vqqfhX7dZ,M4shzcTyIhr03OiBWaTiloeAyX3NOo5f,1600,580,差分だけを当てる
+8883,2026-11-05 18:36:22,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,欠けたまま公開（今も）,26.5,2026-11-09 15:23:37,,G9loiOSuQZL_6cs9CGwyk4yis7G7w.Cb,oWJ5.mFGGLP9f8JLDOONvrACFB7FsaGw,M4shzcTyIhr03OiBWaTiloeAyX3NOo5f,524,237,差分だけを当てる
+8905,2026-09-17 16:37:35,2,ゴールの並び・親子が古い 2,4,一部戻った,2,2,0,巻き戻り後の公開なし,,,,gnZkJH6DzQcGAmQN705O4nO7siufClWS,_zmH0DfLilJbLANcyNXw8dlEflpoD1I.,NeDF4QplEs5ZOC4.u_mLgTxeDsTD026X,2,3,差分だけを当てる
+8945,2026-10-30 13:54:05,0,ゴールの追加が消えた 1 / ゴールの並び・親子が古い 2,28,一部戻った,27,1,0,欠けたまま公開（今も）,36.3,2026-10-30 18:52:43,,W2ObVaYIDf2LukmD8yW4GoLQLmJpu7yO,ZXvJUHo7r4MgSChN4s8ogr.fmrc5WjEG,CbRVSY4eKwbiXt70.HqSSxKOG9qxbE7o,51,43,差分だけを当てる
+8972,2026-09-07 13:43:06,4,ゴール設定の値が古い 1,13,一部戻った,12,1,0,欠けたまま公開（今も）,89.4,2026-09-07 17:23:02,,q_9CHbOFTTdVneLGvEQsjDr0OU1KJ4iO,p7g9TeD6BfAttAj0Nxfj4QPdGOvrcPCJ,mlloKqg1Atth29fUqo6k5RqbWePSonkj,5,2,差分だけを当てる
+8986,2026-09-09 11:35:41,4,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,24,0,3,巻き戻り後の公開なし,,,,e1of3FysCA_vLiO.6AtXGMGHgtsOQhnJ,HiP0DVmIJr4eQmpVZlw.ffzWSoIz5md2,oCv._mLPjnSNKCvV2WKcDUhEnrYDAxHZ,26,16,差分だけを当てる
+8986,2026-09-09 14:39:33,1,ゴールの並び・親子が古い 3 / カテゴリが古い 1,8,一部戻った,2,6,0,巻き戻り後の公開なし,,,,xqdujvC6qU7Dx_LcTrM1TjmyZJeJl7dU,wpaMwcPrp71RnS0g7cSrYCboAoPPTLky,oCv._mLPjnSNKCvV2WKcDUhEnrYDAxHZ,17,8,差分だけを当てる
+8986,2026-09-09 14:39:39,0,ゴールの追加が消えた 1 / ゴールの並び・親子が古い 2 / カテゴリが古い 1,31,消えたまま,31,0,0,巻き戻り後の公開なし,,,,HiKR762Fiw1tWFJRX7W9ZGCcR8v2FHHF,rfKn8vC.wmDEFfUDT9b2It73zzHcsBrO,oCv._mLPjnSNKCvV2WKcDUhEnrYDAxHZ,16,6,差分だけを当てる
+8986,2026-09-30 15:09:54,0,ステップの追加が消えた 2,38,消えたまま,38,0,0,巻き戻り後の公開なし,,,,FD6mNN9hNRgP3ZH.kikVzS0fkRbwzT8U,NXl1WQ90EfaQ_FyHI8h.5qRszdURk.no,oCv._mLPjnSNKCvV2WKcDUhEnrYDAxHZ,12,4,差分だけを当てる
+9005,2026-09-10 16:56:28,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,SEbPORBuGgtrpA50bEF05LOst9M0Pcrg,cS6cDrB6zvZM2CqCKqGRd29CDdiRRBNr,xDs.dsvXtkbiQob_Bh9QXZfBAtu3Jlfr,2,1,差分だけを当てる
+9021,2026-09-14 20:36:22,2,ゴール設定の値が古い 1,52,消えたまま,52,0,0,欠けたまま公開（今も）,82.3,2026-09-14 20:36:51,,qN0aeUVvc4d1HhlCo9nQ2Q9eGdojxLSu,gvY6g7FgOHQADpvnGqVkJAjZaZ37lxAJ,gvY6g7FgOHQADpvnGqVkJAjZaZ37lxAJ,0,0,v_{i-1} に戻せそう
+9028,2026-09-16 05:34:59,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,wRaKCDzGQlRiYCZOT.FNW26WFvsSMG9U,tbwkGk.fziMEJSxJVXS29JC0u_LVRs_7,CmgO8ut5DV4K1hmgf2zmDZHYOtxM5Eqe,167,88,差分だけを当てる
+9028,2026-09-16 06:14:55,0,ステップの追加が消えた 2,38,消えたまま,38,0,0,巻き戻り後の公開なし,,,,kS60tyBhoY3Sxd3RGXg0Xp6roJMx8DA0,c4HBN1BLLkhTY5vymkFIxbG1TXojTy11,CmgO8ut5DV4K1hmgf2zmDZHYOtxM5Eqe,48,41,差分だけを当てる
+9028,2026-09-16 06:16:04,1,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,2MiBlwOp2J6OfBA7iDaHswODoFmumdqg,.axbL8Xpg3NRXZfV3OgCP3.4nrrXGjRH,CmgO8ut5DV4K1hmgf2zmDZHYOtxM5Eqe,38,31,差分だけを当てる
+9036,2026-09-16 15:39:19,0,ステップの削除が戻った 1,19,消えたまま,19,0,0,欠けたまま公開（今も）,80.5,2026-09-16 15:44:26,,xl4nK2_EtT52xuNinF1TfKqqfutEv88D,MbLYr6Nl1YrUj7d54oEoNmygy601fQMl,UAKVRSz3DZeOwNECdoq4uAu3EJiZWd1a,10,1,差分だけを当てる
+9037,2026-09-16 15:39:44,0,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,消えたまま,27,0,0,欠けたまま公開（今も）,80.5,2026-09-16 15:48:44,,Rt_rc5mM0RNTVf0jD2HzQ5ZToTMNFonP,hJsQlpxQ1HSGgqY0fQwA9rd2VEm20aNt,IzhAiVLo66BErKVXjXEXwDoajQqzDA8D,5,0,差分だけを当てる
+9039,2026-09-16 15:59:29,1,ステップの削除が戻った 1,19,消えたまま,19,0,0,欠けたまま公開（今も）,80.5,2026-09-16 15:59:49,,l5EozsWsN.JvwiVsxFdcJm.iHFeiyCms,cp8DyfmeH1D4ncgm3B7Hl8d.y1AJ2zaD,K2tTRmjf7KbXPjCPf68jNO6lcG6jWZLH,1,1,差分だけを当てる
+9064,2026-09-18 18:26:43,0,全体設定（スタイル・イントロ等）が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,78.4,2026-09-18 18:29:31,,v9bpozp7JOy4tSkTIcUpnF2npLIJOP4W,RdFRcS_c_EZIufOo0ejTOhZGCRMD_bkL,8AU3DS7RkLct0iBBYqdSmeSxdrXDy0P6,13,3,差分だけを当てる
+9064,2026-09-18 18:27:27,0,ゴール設定の値が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,78.4,2026-09-18 18:29:31,,QfxSgq1WuyrJOMhn8elDi1Xo8cotteTT,6IKlS5ev1yzKWg2p00HsRvEgUSvXPjs6,8AU3DS7RkLct0iBBYqdSmeSxdrXDy0P6,9,2,差分だけを当てる
+9064,2026-09-18 18:27:28,0,ゴール設定の値が古い 1,26,一部戻った,13,13,0,欠けたまま公開（今も）,78.4,2026-09-18 18:29:31,,IEJm_fEKwxuR1QsDTTOnBXWlYkF9xkUo,D0NTWBOFJUn.vkvWQDaUHmQb0AD.T1ZO,8AU3DS7RkLct0iBBYqdSmeSxdrXDy0P6,8,1,差分だけを当てる
+9077,2026-10-29 16:49:09,0,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,24,0,3,欠けたまま公開（今も）,31.3,2026-11-04 19:35:55,,oIQQf2VgS42cbFxKp61T2.bSN_XilJIX,0qWSadiIZxEijGC0bjpqhXqOb.q.qb9W,DX3lhYT1fytbf6LEdhcRCZtGmOhoE49I,977,67,差分だけを当てる
+9077,2026-10-29 16:49:24,1,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,24,0,3,欠けたまま公開（今も）,31.3,2026-11-04 19:35:55,,neI0vHXtbTAvyyTL.mX64NOkDL.ffPAO,OrYDrq.H5_hGLjTMS6Gp.FA0QLvSkyVq,DX3lhYT1fytbf6LEdhcRCZtGmOhoE49I,975,65,差分だけを当てる
+9077,2026-10-29 16:52:10,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,欠けたまま公開（今も）,31.3,2026-11-04 19:35:55,,FF2opk2N5Yxv8oyGb1pgpdW3UtlwXJTB,_FBVnVLCbT8dDDvavO131Pzlq1hEB10h,DX3lhYT1fytbf6LEdhcRCZtGmOhoE49I,963,58,差分だけを当てる
+9077,2026-11-26 16:40:26,0,ゴール設定の値が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,9.4,2026-11-26 18:02:58,,jdFQSKeR0L1Voqe25SW3j9BZP608ajyg,avEyV8.lyy6zIOHS0cdBQVkc9jEkSPi_,DX3lhYT1fytbf6LEdhcRCZtGmOhoE49I,370,15,差分だけを当てる
+9090,2026-09-25 18:11:21,2,ゴールの並び・親子が古い 2 / カテゴリが古い 2,6,消えたまま,6,0,0,巻き戻り後の公開なし,,,,YRL_z0vL36RI_o7s9lAT3e8OmNBv62.8,EnHHPlQllG_OYtm7HHA_T23XDM6YWmxZ,Eg.mQmuG8Fw7jw6VY1SQtTM1SE1Tc.2Q,14,14,差分だけを当てる
+9117,2026-09-30 10:21:58,1,ゴール設定の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,V.Vv6e0TC7DKxQP7p3e8ypiKKhmY5O4q,jgD0AIjQsg13vmgyqavCaXHR4KxA1d3.,.2kvwuHXMaSLPIZ61XLsle2v4k8Qru1N,10,3,差分だけを当てる
+9166,2026-10-05 23:25:21,3,全体設定（スタイル・イントロ等）が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,61.1,2026-10-06 00:08:12,,FgmkdUro3iS0pbc5b11NqRTOOmLUsglq,JoR4xRabBu74aCFwwIy6H7j9wPKmN0jq,1zDOut6AKHKWMqwtlHd1Z6jFhyXwYvEa,198,186,差分だけを当てる
+9168,2026-10-06 09:25:16,1,ゴール設定の値が古い 1 / ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,25,一部戻った,23,0,2,巻き戻り後の公開なし,,,,euO.j_aQRPtaunvQyl7zsaP0CIO4vsbm,9wUaiZD3FcZz_SO9p6eTab_xh6TiVAbM,lZcQwdhp6kr6qhB3OfQxhXAWTFZS1aSG,35,19,差分だけを当てる
+9193,2026-10-07 16:42:09,1,ゴールの並び・親子が古い 2 / カテゴリが古い 1,5,一部戻った,1,3,1,巻き戻り後の公開なし,,,,COSrcSTMJXJmQqeUHBazy.rT_6FpbYT1,KcmLzHZ1mKmTDkVDTO9F2uq0qwp7M3cf,bX8kwzBVNm4RS78araXjxplelpHdPlJV,22,19,差分だけを当てる
+9277,2026-10-26 14:27:21,0,全体設定（スタイル・イントロ等）が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,I4LBiuanFL3CtBuGgdKVm8LjBchnchcT,dSaTUIeQCYA5ltnQQnSvmubMEdpMcbtM,wHeetESrmHK4Eqyw0efSNyXzcRhFIgA8,3,1,差分だけを当てる
+9278,2026-10-26 15:18:54,1,ゴールの並び・親子が古い 2,4,消えたまま,4,0,0,巻き戻り後の公開なし,,,,LPxrO0OJrWJmfUanux1oOLt6lqlktvV_,D4OxyU81oPZ.5p3agRHK1jfa7oRtuViZ,B0VmOIYEOLEgV93pLU7X6Ko82K_vVswT,47,31,差分だけを当てる
+9278,2026-10-26 15:19:24,2,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,25,2,0,巻き戻り後の公開なし,,,,jZIC6yAsJOy4_WkgxCJAphHAaT6cUlJX,ebGN3MjMYSAAeEjH.CBSrX3mOfxzOc6V,B0VmOIYEOLEgV93pLU7X6Ko82K_vVswT,40,24,差分だけを当てる
+9279,2026-10-26 15:18:58,3,ゴールの並び・親子が古い 2,4,消えたまま,4,0,0,巻き戻り後の公開なし,,,,WXQKAEedfNrYRbxgry_knvMtv_mJWRhP,zDCVHYkbANwvwbv94V_tTlg9ntpwY_.1,8TRj8nlp661iKtyRbCmpycdTlSRiyMfX,80,32,差分だけを当てる
+9279,2026-10-27 15:43:59,4,ステップ本文の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,ZtWj1DaQymns2Ug1ksLXoSDLQvVlADeu,cGtYRuThZkpu_NTzDizSaeiOlt0FGMrk,8TRj8nlp661iKtyRbCmpycdTlSRiyMfX,10,3,差分だけを当てる
+9280,2026-10-27 09:48:50,0,ゴールの削除が戻った 1 / ゴールの並び・親子が古い 1,27,一部戻った,24,0,3,巻き戻り後の公開なし,,,,Rxn7JrkD1PKv7QI8T6TcO_Vqn69AQpck,x21oBgxSxsofiWSWoW7LIiIMcv8KLhnB,_uviWSM3oCSCqziYD0jOI6SMWAVYRFR.,89,78,差分だけを当てる
+9280,2026-10-27 09:49:12,2,ゴールの並び・親子が古い 3,5,一部戻った,4,1,0,巻き戻り後の公開なし,,,,VXoU_Uqy3jClMRT2QMK.M1wf1dv15Z1j,0M7e7m.qxivCuLJl.p07piGYnBDYhKxG,_uviWSM3oCSCqziYD0jOI6SMWAVYRFR.,82,72,差分だけを当てる
+9280,2026-10-27 13:11:09,1,ゴールの並び・親子が古い 3,5,一部戻った,4,1,0,巻き戻り後の公開なし,,,,KwaF2H7a5NdVVhKHK00Bry3b0n4bwt9v,nvhtxriaKTxkeIL0VYDCky4t1rEuyVet,_uviWSM3oCSCqziYD0jOI6SMWAVYRFR.,25,25,差分だけを当てる
+9280,2026-10-29 13:23:50,1,ゴール設定の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,zn89aZVrmi2gNUQSgyJfx5ywfDW5V497,VxAWtsVC9guq6e7ELfs8_OJSlLbPWR93,_uviWSM3oCSCqziYD0jOI6SMWAVYRFR.,8,8,差分だけを当てる
+9280,2026-10-29 13:27:01,0,ゴール設定の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,LUVMDJYzBC.KI3fs2fmwRkCoBShd2h8d,OOSTWkiCGDKDCM2wAkQtoAW6oDa_2WY6,_uviWSM3oCSCqziYD0jOI6SMWAVYRFR.,0,1,v_{i-1} に戻せそう
+9301,2026-10-27 16:55:19,1,ステップの削除が戻った 4,76,一部戻った,16,57,3,巻き戻り後の公開なし,,,,lztcpzY7RES7NXyG1SYtwFJgd1dLbE0w,VCg_ufNL6L5.lRlm0041gGBQa0bkZ6h0,7Tf_IY_mUEiwfn5NobuhqP_9lz03BP8f,64,25,差分だけを当てる
+9301,2026-10-29 08:56:35,0,ステップの追加が消えた 2,38,一部戻った,19,16,3,巻き戻り後の公開なし,,,,qa.0jCVYTpX.EVkqx902XQiHexbbpDMN,0ca1YqJ2mZNfdws8v05qFM.wVw0hQyFJ,7Tf_IY_mUEiwfn5NobuhqP_9lz03BP8f,26,8,差分だけを当てる
+9337,2026-10-29 14:47:44,2,ゴールの並び・親子が古い 3,5,一部戻った,2,3,0,巻き戻り後の公開なし,,,,2o55gq3cL3sejhS0VwV8_Db1IwflqKp4,Jzt4ejaPiykLMS39kZXCek5PO8wKNtgb,00zRtBjtZzB16E1gPx6TO8TaH1oy.YQl,412,274,差分だけを当てる
+9337,2026-10-30 08:35:53,0,ゴールの並び・親子が古い 3,5,一部戻った,3,2,0,巻き戻り後の公開なし,,,,8kYe1ajwFG4YzPRXYRGOH.Qr37afefn.,d53DMgPpG1BUIZHMhtiwubi8aeYS1Frl,00zRtBjtZzB16E1gPx6TO8TaH1oy.YQl,297,197,差分だけを当てる
+9337,2026-10-30 08:39:52,0,ゴールの並び・親子が古い 2,4,消えたまま,4,0,0,巻き戻り後の公開なし,,,,nrpRjxqDf2L04M8iCT7rEwKZTN_5uPhL,87Wu9kIVNnNlrN9XeVk5GplA.KlDe.Yp,00zRtBjtZzB16E1gPx6TO8TaH1oy.YQl,278,177,差分だけを当てる
+9337,2026-10-30 08:40:44,1,ゴールの並び・親子が古い 2,4,消えたまま,4,0,0,巻き戻り後の公開なし,,,,KJqbWYL5swC6A8HKftviYo1MAerjnLp9,3T4d8.jlwq4L6xuxgG5Uvd6HPBidh6a7,00zRtBjtZzB16E1gPx6TO8TaH1oy.YQl,271,170,差分だけを当てる
+9381,2026-11-07 23:20:43,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,jE.A3aDkNjKWaFemoNNShw7mQ.s8lTxI,sM.5iEQW5Rv6Dzq.lCdqiPXpl6WQMrox,LeHtPtjg2ijjMTRO_p4b.zmFjtgRgj7N,58,39,差分だけを当てる
+9397,2026-11-10 15:57:43,1,全体設定（スタイル・イントロ等）が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,25.4,2026-11-10 16:57:48,,P3JZnjIlSyBUrGlBpYVTMmN8iBhN7EJE,uyC4cuN.okqLWeVZ8isKegGdfClNkoA0,2FjYX1h65RDhI1aSNv.7LDeFFdMCwLyO,21,15,差分だけを当てる
+9405,2026-11-10 17:55:52,1,ステップ本文の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,NYuh0HuN3.3UaEFe6Fhg9_zNZvW0oJIM,PU.EvPQOv4Ceq.wey.ydmIC9VTo_JFD5,5wPfGSh0ocPsaGgJKjlXLjfUROn5hkuM,3,1,差分だけを当てる
+9446,2026-11-16 12:25:16,1,ゴールの並び・親子が古い 2 / カテゴリが古い 1,5,一部戻った,1,3,1,巻き戻り後の公開なし,,,,GEMcMwHzqiUvgAoSO6kV2_4VOgIyU5b5,LiXiiFqySTJ8gGDQrHGW4gfoLM9I6Jqg,9TcpQqphLQOpLUclY.7knRNSbtXl4rz8,9,9,差分だけを当てる
+9446,2026-11-16 12:25:22,1,ゴールの並び・親子が古い 3 / カテゴリが古い 1,8,一部戻った,7,0,1,巻き戻り後の公開なし,,,,9oE_4kXweWX9e3RAzbmToaUujCrM6tCx,TnryfiptqNISS18SJXIYeb.1Iw8mne_P,9TcpQqphLQOpLUclY.7knRNSbtXl4rz8,8,7,差分だけを当てる
+9473,2026-11-19 12:28:34,3,ステップ設定の値が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,16.5,2026-11-19 14:58:25,,fNbxdFuKj1EZ9Nny1s0IIODdZ5CAGUJn,g9am9ZS_SPQtPmbiseEJd0E14fKc9CZP,zxUEQ2bIHiLPMFfbUXpLWPRrUB6u8QKs,14,7,差分だけを当てる
+9481,2026-11-19 16:27:43,4,ステップ本文の値が古い 1,1,消えたまま,1,0,0,欠けたまま公開（今も）,16.4,2026-11-19 16:31:23,,g18cp9FQ4VQFLTp1Q.kcSEOP8ma4csYA,Gqo2AcNnfxAHQAawocmgL_gUtblwFQi_,CZkaDBxd.0AdHexm2Cb073meworntodT,2,0,差分だけを当てる
+9497,2026-11-25 14:36:42,1,ステップ設定の値が古い 1 / ステップの削除が戻った 1,20,一部戻った,1,19,0,欠けたまま公開（今も）,1.7,2026-12-04 10:10:07,,WVGAG0flQp1lBuJ0ehiuRPw17NX9gHj4,2CiNBIstwHfa_.AE1xZ.Zw4_dkaG5V9y,3VBMr2sf9xiaqkugGXQHCY_pBqk8U7.H,375,176,差分だけを当てる
+9497,2026-12-04 11:24:14,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,ishPrEl7CPAcxaghswwD0Qn1eif4Y6bO,aL4i1gLZdgenaxfkuq9xqBdBKk6lF_YN,3VBMr2sf9xiaqkugGXQHCY_pBqk8U7.H,3,2,差分だけを当てる
+9501,2026-11-27 10:36:40,0,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,RJSfPU63xLmyryjEXdEuuLHNuYsG64Fu,_sFggpMVGDgXZkvvTLxbk5CtFUw905Yb,QcxhxX0EJuwwwib47dKINycsrdQHoOOl,264,102,差分だけを当てる
+9523,2026-12-01 17:29:35,1,ステップの追加が消えた 1,19,消えたまま,19,0,0,巻き戻り後の公開なし,,,,dvgYfvGi8FUrTAJxWwum85G32HjjTQB2,4bY.MyKq1OqlxBxjqlebIcuxsirvLm1U,HGe1PpqfrwQkvnWIxh6GGc6PJjGxFXEP,1,1,差分だけを当てる
+9540,2026-12-03 17:57:52,0,ゴール設定の値が古い 1,1,消えたまま,1,0,0,巻き戻り後の公開なし,,,,vRsGygT178MH7CuIb2RFL02Mk.nF0WB5,GW4XfmtK6qj1l2lC1eEPeg8ozrM1paXh,gaSX.5mqbWi8b0SA0NIKFrl5OBwmwQTp,14,12,差分だけを当てる
+9547,2026-12-04 15:05:37,0,ステップの追加が消えた 2,38,消えたまま,38,0,0,欠けたまま公開（今も）,1.5,2026-12-04 15:29:36,,Q0YP59AQmTwLLJTsiBi8RFY4fPYrMAuK,wb4Y.iS5a4bFFcRwhbYqOECzPT91.CHm,uJGHWSFFp_nhxBpz1BNISQB30HqxFN8p,12,12,差分だけを当てる
+9547,2026-12-04 15:06:19,0,ゴール設定の値が古い 1,2,消えたまま,2,0,0,欠けたまま公開（今も）,1.5,2026-12-04 15:29:36,,RTh.KkdlBx7lbDfc6ZcsGUgbIntRi1.h,TuPHH245LxzO55VQ6zCLDl6BZCPQufPj,uJGHWSFFp_nhxBpz1BNISQB30HqxFN8p,10,8,差分だけを当てる
+9547,2026-12-04 15:31:28,1,ステップの削除が戻った 1,19,一部戻った,18,0,1,巻き戻り後の公開なし,,,,8iB9o9kEh6BpJab1E5LFxCaY7zUOe6mH,XJBpxeAwAq_GUKYCtPv0iSkeUVfo0pb2,uJGHWSFFp_nhxBpz1BNISQB30HqxFN8p,3,3,差分だけを当てる

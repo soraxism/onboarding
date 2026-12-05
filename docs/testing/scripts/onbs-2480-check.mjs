@@ -15,10 +15,11 @@ import { getEnv, applyBasicAuthByHost, openGuideList, buildTourName } from './li
 
 setTimeout(() => { console.error('global timeout'); process.exit(2) }, 18 * 60 * 1000)
 
-const ENV = getEnv('dev')
+// 本番の確認（リリース後）は --env=prod。確認用プロダクトは dev 248 / 本番 392
+const ENV = getEnv(process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev')
 const product = ENV.products.next
-const c = loadCredentials('dev')
-const IMAGE_URL = 'https://dev-assets.onboarding-app.io/img/logo_o_glay.svg'
+const c = loadCredentials(ENV.key)
+const IMAGE_URL = `https://${ENV.key === 'prod' ? '' : 'dev-'}assets.onboarding-app.io/img/logo_o_glay.svg`
 
 const browser = await loadPlaywright().chromium.connectOverCDP('http://127.0.0.1:9223', { timeout: 15000 })
 const context = browser.contexts()[0]

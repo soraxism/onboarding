@@ -1,7 +1,7 @@
 /**
  * 検証で作ったツアー・ヒントを消す（ONBS-2479・ONBS-2480 で使用）。
  *
- * 名前が「[自動検証] {チケット番号}_」で始まり、プロダクトが 248 のものだけを消す。
+ * 名前が「[自動検証] {チケット番号}_」で始まり、確認用プロダクト（dev は 248、本番は 392）のものだけを消す。
  * 管理画面と同じく、アーカイブ（PUT /v1/{tours|hints}/{id}/state）してから削除する。
  * 削除 API は Cloudflare の配信データのキャッシュを消さないので、公開中のまま消すと配信にキャッシュが残る。
  * アーカイブ（状態の変更）がキャッシュを消す。
@@ -15,9 +15,10 @@ import { getEnv, applyBasicAuthByHost, openGuideList, isGeneratedTourName } from
 
 setTimeout(() => { console.error('global timeout'); process.exit(2) }, 5 * 60 * 1000)
 
-const ENV = getEnv('dev')
+// 本番の確認（リリース後）は --env=prod。確認用プロダクトは dev 248 / 本番 392
+const ENV = getEnv(process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev')
 const product = ENV.products.next
-const c = loadCredentials('dev')
+const c = loadCredentials(ENV.key)
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
 const ticket = arg('ticket') ?? 'ONBS-2479'
 const targets = [

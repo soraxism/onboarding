@@ -729,12 +729,12 @@ pkill -f "13306:.*onb-gw"
 
 ### 守ること
 
-- **流す SQL は、流す前に会話に出す。** 更新・削除・DDL は流さない（ユーザーの権限でも弾かれる）
+- **流す SQL は、流す前に会話に出す。** 更新・削除・DDL は流さない。流してもユーザーの権限がないので DB が拒否する
 - **流す前に、代表の 1 本で `EXPLAIN` を見る。** `type` が `ALL` なら組み直す
 - **大きな列（`tour_histories_*.steps_json_src` などの JSON）は、ID を先に絞ってから読む。** 1 段目で `id` だけを取り、2 段目で `WHERE id IN (...)` にして JSON を読む。何十本ものテーブルを `UNION ALL` でまとめて引かない
 - 結果に、施策の本文や個人の情報（名前・メールアドレス）を出さない。件数・長さ・ID・時刻・ハッシュで比べる。個人の名前は空さんが管理画面で確かめる
 - 結果は scratchpad に置き、リポジトリ・Slack・Jira に生の結果を貼らない
-- 重い問い合わせが残ったら、`information_schema.PROCESSLIST` で ID を見て `KILL QUERY`。クライアントを閉じるだけでは止まらないことがある
+- 重い問い合わせが残ったら、`information_schema.PROCESSLIST` で ID を見て `KILL QUERY` で止める。クライアントを閉じるだけでは止まらないことがある
 - 負荷は CloudWatch（`CPUUtilization`・`ReadIOPS`）と Performance Insights（`db.load.avg` を `db.sql_tokenized` で分ける）で見る
 
 **なぜこれを置くか**: 2026-12-06、ONBS-2482 の調査で、エージェントが作った SQL（大きな JSON を持つ履歴テーブル 58 本の `UNION ALL`）を、人が root・書き込みのホストで流した。書き込み用のインスタンスの読み込みの IOPS がふだんの約 1,000 倍、CPU が約 50% になり、アナリティクスの集計バッチと重なって 90% 前後まで上がった。EXPLAIN もリーダーの指定もせずに SQL を渡したのが原因で、読み取りだけのユーザーを作り、エージェントが自分で流す形にした。

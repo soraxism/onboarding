@@ -12,6 +12,7 @@
  *   chrome-agent start
  *   node docs/testing/scripts/onbs-2479-manage-check.mjs
  *   node docs/testing/scripts/onbs-2479-manage-check.mjs --menu-of='<施策の名前>'   # M1・M2 だけ
+ *   node docs/testing/scripts/onbs-2479-manage-check.mjs --hint-only               # M1・M5 だけ
  */
 import path from 'node:path'
 import { loadCredentials, loadPlaywright, prepareArtifactDir } from './lib/env.mjs'
@@ -131,6 +132,16 @@ try {
   const fresh = srcs.filter((s) => s.includes('/manage/thumbnail/'))
   const old = srcs.filter((s) => s.includes('/manage/screenshot/'))
   record(srcs.length > 0 && old.length === 0, 'M1 カードの画像が撮影 Lambda の画像', `画像 ${srcs.length} 枚 / 新しい仕組み ${fresh.length} / 古い仕組み ${old.length}`)
+  if (process.argv.includes('--hint-only')) {
+    const hintName = buildTourName('ONBS-2479', 'ヒントの警告')
+    const hintId = await createGuide('ヒント', hintName, '/hints')
+    await page.waitForURL(/\/hints\/\d+/, { timeout: 30000 })
+    const hintNotices = await collectNotices(6000)
+    record(hintNotices.some((t) => t.includes(HINT_WARNING)), 'M5 セレクターが空の警告が出る', hintNotices.join(' / ') || '通知なし')
+    record((await page.locator('.c-guideEditOption.is-open').count()) > 0, 'M5 オプションのパネルが開く')
+    console.log(JSON.stringify({ hintId }))
+    throw Object.assign(new Error('done'), { done: true })
+  }
   if (menuOf) {
     await checkMenuAndDetail(menuOf)
     throw Object.assign(new Error('done'), { done: true })
@@ -165,10 +176,32 @@ try {
   }
   await shoot('4_list_after_create')
   record(Boolean(card?.src?.includes(`/manage/thumbnail/tours/${tourId}/`)), 'M4 作ったツアーに撮影 Lambda の画像が付く', card?.src ?? 'まだ付いていない')
+  // A2: エディタ API でステップを 1 つ足す（エディタ拡張の保存と同じ経路。今の撮影 API を呼んでいた所）
+  const token = await page.evaluate(async ({ productId, manageApi }) => {
+    const res = await fetch(`${manageApi}/v1/operation-token`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Onboarding-API-Token': localStorage.getItem('api_token') ?? '' },
+      body: JSON.stringify({ product_id: productId, operation_token: '' }),
+    })
+    return (await res.json()).operation_token
+  }, { productId: product.productId, manageApi: ENV.manageApiBase })
+  const editorApi = (method, p, body) => page.evaluate(async ({ base, method, p, body, token }) => {
+    const res = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', 'x-onboarding-operation-token': token }, body: body ? JSON.stringify(body) : undefined })
+    return { status: res.status, json: await res.json().catch(() => null) }
+  }, { base: ENV.editorApiBase, method, p, body, token })
+  const tour = await editorApi('GET', `/tours/${tourId}`)
+  const goalId = tour.json?.steps_json_src?.goals?.[0]?.id
+  const added = await editorApi('POST', '/steps', { tour_id: tourId, goal_id: goalId, step_index: 1 })
+  console.log(`エディタ API でステップを足した: ${added.status} ${new Date().toISOString()}`)
+  record(added.status < 400, 'A2 エディタ API でステップを足せる', String(added.status))
+
   await checkMenuAndDetail(tourName)
   record(emptyText === null || /サムネイルがありません。.*編集が行われた際に自動で生成されます。/.test(emptyText), 'M6 付く前のカードの案内', emptyText ?? '付く前のカードを見られなかった（すぐ付いた）')
 
-  // M5: ヒントを作る
+  // M5: ヒントを作る（M2 で開いた詳細を閉じるため、一覧を開き直してから作る）
+  await openGuideList(page, product, c.manage, ENV.accountName)
+  await page.waitForLoadState('networkidle').catch(() => {})
+  await page.waitForTimeout(2000)
   const hintName = buildTourName('ONBS-2479', 'ヒントの警告')
   const hintId = await createGuide('ヒント', hintName, '/hints')
   await page.waitForURL(/\/hints\/\d+/, { timeout: 30000 })

@@ -704,24 +704,43 @@ chrome-agent stop          # 停止
 **なぜこれを置くか**: 2026-11-26、TimeRex 向けのタグをいつもの Chrome で確かめた。Chrome の「リモートデバッグを許可」は接続のたびに許可のダイアログを出すうえ、接続に失敗したプロセスが残って何度もダイアログが出た。いつもの Chrome のログインがすべてエージェントに渡る点も避けたかった。
 2026-12-05、ONBS-2476 の dev の確認で BASIC 認証に止まり、手順書に通し方があるのに人へ入力を頼んだ。
 
-## 本番 DB の読み取り（調査用）
+## 本番・dev の DB の読み取り（調査用）
 
 本番 DB（Aurora `onboarding-prod`）を調べるときは、**読み取りだけのユーザーで、読み込みのホストに、エージェントが自分でつなぐ。** 人に SQL を渡して流してもらうことはしない。
 
-| 項目 | 値 |
-|---|---|
-| ユーザー | `readonly`（`onboarding_db` の `SELECT` だけ。接続元は踏み台 `onb-gw` の IP に限る。同時接続は 2 本まで） |
-| 接続情報 | `~/.onbs-prod-readonly.cnf`（git 管理外・600。Notion の「DB接続情報」にも同じ値）。中身を表示しない |
-| 経路 | 手元 → `ssh onb-gw`（VPN 必須）→ 読み込みのホスト（`cluster-ro-`）の 3306 を手元の 13306 へ転送 |
+テスト環境（dev）の DB にも同じ形のユーザーがある。つなぎ方は同じで、踏み台・クラスター・手元のポート・接続情報のファイルが違う。
+
+| 項目 | 本番 | dev |
+|---|---|---|
+| ユーザー | `readonly` | `readonly` |
+| 権限 | `onboarding_db` の `SELECT` だけ。同時接続は 2 本まで | 同じ |
+| 接続元（踏み台） | `ssh onb-gw`（172.31.9.132・VPN 必須） | `ssh onb-gw-dev`（10.0.5.215・VPN 必須） |
+| クラスター | `onboarding-prod` | `onboarding-dev-cluster-2` |
+| 手元のポート | 13306 | 13307 |
+| 接続情報 | `~/.onbs-prod-readonly.cnf` | `~/.onbs-dev-readonly.cnf` |
+
+接続情報のファイルは git 管理外・600 で、Notion の「DB接続情報」にも同じ値がある。中身を表示しない。
+どちらも、踏み台を通して読み込みのホスト（`cluster-ro-`）の 3306 を手元のポートへ転送してつなぐ。
 
 ```bash
+# 本番
 EP=$(aws rds describe-db-clusters --region ap-northeast-1 --db-cluster-identifier onboarding-prod \
   --query 'DBClusters[0].ReaderEndpoint' --output text)
 ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 13306:$EP:3306 onb-gw
 mysql --defaults-extra-file=$HOME/.onbs-prod-readonly.cnf -e "SET SESSION max_execution_time = 60000; <SQL>"
-# 終わったら転送を閉じる
-pkill -f "13306:.*onb-gw"
+pkill -f "13306:.*onb-gw"   # 終わったら転送を閉じる
+
+# dev
+EP=$(aws rds describe-db-clusters --region ap-northeast-1 --db-cluster-identifier onboarding-dev-cluster-2 \
+  --query 'DBClusters[0].ReaderEndpoint' --output text)
+ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 13307:$EP:3306 onb-gw-dev
+mysql --defaults-extra-file=$HOME/.onbs-dev-readonly.cnf -e "SET SESSION max_execution_time = 60000; <SQL>"
+pkill -f "13307:.*onb-gw-dev"
 ```
+
+- dev の DB は時間帯で止まっている。止まっていたら起動してよい（`aws rds start-db-cluster`）。使い終えて当面使わないなら止める
+- dev の `onb-gw-dev` には mysql のクライアントが無い。手元のクライアントで転送先につなぐ
+- `ssh onb-dev`（デモサイトのサーバー）は本番側の VPC にあり、どちらの DB にも届かない
 
 - ssh・mysql・aws はサンドボックスの外で実行する（`dangerouslyDisableSandbox`）
 - `max_execution_time` を毎回付ける。60 秒を超えた問い合わせは DB の側で止まる

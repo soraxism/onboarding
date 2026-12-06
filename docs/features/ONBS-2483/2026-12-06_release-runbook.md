@@ -1,0 +1,83 @@
+# ONBS-2483 本番リリースの手順
+
+表を作り、バッチで過去ぶんを入れてから日次を切り替える。API は表が空のあいだ、または表より古い開始日の期間を従来の数え方で返すので、API と画面はどの順で出しても数字は変わらない。
+
+| 順 | リポジトリ | やること | 本番への影響 |
+|---|---|---|---|
+| 1 | onboarding-manage-api | マイグレーションで 2 つの表を作る（中身は空） | なし |
+| 2 | onboarding-batch | release → main、タグ、report-event-summary のイメージ push、タスク定義の新しいリビジョン | なし（ルールは古いリビジョンのまま） |
+| 3 | onboarding-batch | 新しいリビジョンで `login-prev-visits` を流し、過去ぶんを作る | writer の書き込みが 3〜4 時間増える |
+| 4 | onboarding-batch | 新しいリビジョンで引数なしを 1 回流してから、ルールを切り替える | 01:35・13:35 の実行が数十秒延びる |
+| 5 | onboarding-manage-api・onboarding-manage-web | release → main | ポップアップのサマリーが表を読む。ガイドレポートの期間が 92 日まで |
+
+Slack #onboarding-general への告知は、2 と 5 の main へのマージの前に 1 投稿でまとめて出す。「リリース完了です」は 5 の確認のあとに返す。
+
+## 0. 前に確かめること
+
+- 本番の report-event-summary は `prod-report-event-summary-batch:11`、イメージは 4.16.0 の `20261116.01`。ルールは `every_twelve_hours`（01:35・13:35 JST）で、dev のターゲットも同じルールに入っている。切り替えるターゲットの ID は `prod-report-event-summary-batch`
+- report-event-summary の 4.16.0 以降の変更は ONBS-2483 だけか、`git log 4.16.0..origin/main -- src/report_event_summary src/report-event-summary.py src/common` で確かめる
+- 各リポジトリの release に、ほかの人のコミットが入っていないかを `git log origin/main..origin/release` で確かめる。manage-api・manage-web は別のセッションが触っていることが多いので、CLAUDE.md の 0-1 に沿って先に連絡する
+
+## 1. 表を作る
+
+`mysql/migrations/20261206_create_event_login_prev_visit.sql` を本番の report_db（writer）に流す。空の表を作るだけ。
+
+## 2. バッチのリリース
+
+[docs/release/batch-prod-release.md](../../release/batch-prod-release.md) の 1〜2 に沿う。
+
+1. onboarding-batch の release → main を merge commit でマージし、`gh release create` でタグを打つ（feature を含むので 4.22.0）
+2. タグから detached のワークツリーを切り、`echo y | bash scripts/push.sh prod report-event-summary` で push する
+3. `docs/release/scripts/batch/register_td.sh prod-report-event-summary-batch <日付タグ>` で新しいリビジョンを作る
+
+## 3. 過去ぶんを作る
+
+新しいリビジョンで、command を上書きして 1 回流す。ルールの prod のターゲットのネットワーク設定を使う。
+
+```bash
+NC=$(aws events list-targets-by-rule --rule every_twelve_hours \
+  --query "Targets[?Id=='prod-report-event-summary-batch'].EcsParameters.NetworkConfiguration.awsvpcConfiguration | [0]" --output json)
+NET=$(python3 -c "import json,sys;n=json.loads(sys.argv[1]);print(json.dumps({'awsvpcConfiguration':{'subnets':n['Subnets'],'securityGroups':n['SecurityGroups'],'assignPublicIp':n.get('AssignPublicIp','DISABLED')}}))" "$NC")
+aws ecs run-task --cluster prod-report-event-summary-batch --launch-type FARGATE \
+  --task-definition prod-report-event-summary-batch:<新しいリビジョン> --network-configuration "$NET" --started-by ONBS-2483-backfill \
+  --overrides '{"containerOverrides":[{"name":"prod-report-event-summary","command":["python","report-event-summary.py","login-prev-visits","<開始日>","<終了日>"]}]}'
+```
+
+- 開始日は、画面で選べる 365 日前より少し前にする（リリース日の 370 日前）。終了日はリリースの前日
+- 来た日は開始日の 92 日前から入れ始めるので、全体で約 460 日ぶん `event_login` を読む。1 日 20〜30 秒とみて 3〜4 時間
+- writer で動くので、ほかのバッチ（01:35・01:45・03:30・04:30・13:35・13:45）と重ならないように始める。終わらないときは途中で止め、止まった日を開始日にして流し直す（同じ日は消してから入れ直す）
+- 日次のルールを切り替える前に流す。新しいリビジョンの日次は、100 日より古い来た日を消すため、過去ぶんの作成と重なると探す履歴が欠ける
+
+```sql
+-- 確認（reader）
+SELECT COUNT(*), COUNT(DISTINCT date), MIN(date), MAX(date) FROM onboarding_report_db.event_login_by_prev_visit;
+```
+
+上位のプロダクト（365・148・253）の直近 30 日を、表の足し上げと `event_login` の `COUNT(DISTINCT uuid)` で比べる。reader で、1 本 60 秒の上限を付けて流す。
+
+## 4. 日次ルールを切り替える
+
+新しいリビジョンで引数なしを 1 回流し、`login prev visits rebuilt` が昨日・今日の 2 日ぶん出て、終了コードが 0 であることを確かめてから切り替える。
+
+```bash
+docs/release/scripts/batch/rule_target.sh switch every_twelve_hours \
+  prod-report-event-summary-batch prod-report-event-summary-batch:<新しいリビジョン> --dry-run
+docs/release/scripts/batch/rule_target.sh switch every_twelve_hours \
+  prod-report-event-summary-batch prod-report-event-summary-batch:<新しいリビジョン>
+```
+
+## 5. API と画面のリリース
+
+manage-api・manage-web の release → main を merge commit でマージし、タグを打つ（feature を含むのでマイナー +1）。
+
+| 項目 | 確かめ方 |
+|---|---|
+| 391・392 のガイドレポートのポップアップのサマリーが 200 で返る | 画面（管理者） |
+| 自社プロダクトのログインの端末数が、`event_login` の `COUNT(DISTINCT uuid)` と一致する | 画面（管理者で閲覧のみ）・DB（reader） |
+| 365 のポップアップのサマリーが打ち切られない | 監査ログ・DB で API と同じ形のクエリの時間（顧客のプロダクトなので画面は開かない） |
+| 93 日のカスタム期間を適用できない | 画面 |
+
+## 戻すとき
+
+- API・画面: 1 つ前のタグの main へ戻す。表は残っても害はない
+- バッチ: ルールを `prod-report-event-summary-batch:11` へ戻す。表の更新が止まると、API は表の最新の日が最終集計日時の日より前になった時点で従来の数え方に戻る

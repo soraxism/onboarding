@@ -4,6 +4,27 @@
 
 各段は、`release` へ入れる前と main / master へ出す前に、同じリポジトリを触っている別のセッションへ連絡する（CLAUDE.md「0-1」）。
 
+## 出す順番と日程（案）
+
+⓪〜⑥ はどれも dev で確かめ終えている（[test-checklist](./2026-12-06_test-checklist.md)）。
+
+| 日 | 段 | リポジトリ | 本番でする操作 | 顧客から見える変化 |
+|---|---|---|---|---|
+| 1 日目 | ⓪ | Onboarding-Editor-Extension | release → main、ストアへ申請 | 審査が通るまで無し。通ったあとも manifest.json が無いうちは今の画像 |
+| 1 日目 | ① | onboarding-web | release → master、配信 JS 2 本とサムネイル用ビルドを S3 に上げてパージ | 無し（配信 JS は処理の切り出しだけ） |
+| 1 日目 | ② | Onboarding-Screenshot-Api | release → main、本番の assets バケットの EventBridge 通知を有効にし、本番へデプロイ（DB は書かない） | 無し |
+| 1 日目 | ③ | （撮り直し） | 同時実行を 10 にし、施策一覧の画像だけを撮る（約 1 万枚・1 時間前後） | 無し（DB を書かない） |
+| 2 日目 | ④ | Onboarding-Screenshot-Api | 撮った画像の失敗の件数と見た目を確かめ、`THUMBNAIL_DB_WRITE=true` でデプロイし直し、`--sync-db` で施策一覧へ反映 | 施策一覧の画像が新しい仕組みの画像に変わる |
+| 2 日目 | ⑤ | onboarding-manage-web | release → master | 「サムネイルを更新」が消える。作成直後の撮影と通知が無くなる。作った直後のヒントで空セレクターの警告が出る |
+| 2 日目 | ⑥ | onboarding-manage-api | release → main（⑤の直後） | 無し（今の撮影 API が呼ばれなくなる） |
+| 2 日目の夜 | ③' | （撮り直し） | `--list-only` を付けずに流し直し、ツリーの画像を撮る（3〜6 時間）。終わったら同時実行を 5 に戻す | エディタ拡張のツリーの画像が新しくなる |
+| 後日 | ⑦ | Onboarding-Screenshot-Api ほか | 今の撮影 API の API Gateway・カスタムドメインを外す。manage-api の security-monitor の除外も外す | 無し |
+
+- ④〜⑥ は同じ日に続けて出す。④のあと⑥までは、ヒントの保存で今の撮影 API が施策一覧の画像を上書きすることがある
+- ⑤は、release に入っているアナリティクス対応（ONBS-2483、#1289）が master へ出たあとに release へ入れる
+- ③と④のあいだを 1 晩空けるのは、本番の撮影の失敗の件数と画像の見た目を、DB に書く前に確かめるため
+- Slack #onboarding-general の告知は、顧客から見える変化のある 2 日目（④〜⑥）の前に 1 本出す
+
 ## ⓪ エディタ拡張
 
 - feature/ONBS-2479 を release → main へ出す。prod の manifest は 1.58.0 に採番済み（ストアの現行より上か、出す前に `ext-version-bump --dry-run` で確かめ直す）

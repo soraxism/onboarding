@@ -280,7 +280,7 @@ feature / hotfixes ブランチ
 
 - PR先は必ず `release`（`release` がないリポジトリのみ main / master）
 - マージ方式は **squash merge**
-- **CodeRabbit の自動レビューは走らない**（base が `release` のPRでは無効化されている）。
+- **CodeRabbit の自動レビューは走らない**。release のあるリポジトリは `.coderabbit.yaml` で自動レビューを止めている（ONBS-2484）。
   レビューを受けたいときは明示的にトリガーする
 
 ```bash
@@ -403,7 +403,7 @@ gh api repos/stands/{repo}/pulls/{PR番号}/reviews \
 - **CodeRabbit のレビューは待たずにマージしてよい**。差分は作業ブランチ → `release` のPRで
   すでにレビュー・対応済みであり、同じ内容への重複レビューになる。
   ここで待つと修正が本番へ届くのが遅れるだけなので、`pending` のままマージして差し支えない
-  （base が `release` のPRでは自動レビューが無効化されているが、base が main / master のこのPRでは走ることがある）
+  （release のあるリポジトリは `.coderabbit.yaml` で自動レビューを止めているので、このPRでも走らない。ONBS-2484）
 
 ### 3. 他者の実装が混じっていないかの確認（必須）
 

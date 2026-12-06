@@ -14,7 +14,7 @@
 | onboarding-web | #1489 |
 | Onboarding-Screenshot-Api | #23 |
 | onboarding-manage-api | #964 |
-| onboarding-manage-web | 未作成（#1289 のあと） |
+| onboarding-manage-web | #1291（#1289 が master へ出たあと、master を取り込んで作成） |
 
 各段は、`release` へ入れる前と main / master へ出す前に、同じリポジトリを触っている別のセッションへ連絡する（CLAUDE.md「0-1」）。
 

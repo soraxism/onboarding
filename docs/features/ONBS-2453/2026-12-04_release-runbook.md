@@ -40,7 +40,7 @@ mysql ... < onboarding-manage-api/mysql/migrations/20261204_widen_custom_events_
   MODIFY COLUMN `url` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT 'ページURL';
   ```
   流した後、`url` が `varchar(500)`・`utf8mb4_general_ci` であることを確認。アナリティクス対応セッションへ連絡済み
-- 残り: リポジトリのマイグレーションのファイルを上の SQL に直す。dev の `url` の照合順序が変わっていないかを、dev DB を起動したときに確かめる
+- dev の `url` の照合順序は `utf8mb4_general_ci` のまま（2026-12-06、読み取り専用ユーザーで確認）。テーブルの既定も `utf8mb4_general_ci` なので、`COLLATE` の無いファイルの SQL でも照合順序は変わらない。ファイルは流し終えた記録として、直さずに残す
 
 ### 1. onboarding-web
 

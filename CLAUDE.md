@@ -738,7 +738,7 @@ mysql --defaults-extra-file=$HOME/.onbs-dev-readonly.cnf -e "SET SESSION max_exe
 pkill -f "13307:.*onb-gw-dev"
 ```
 
-- dev の DB は時間帯で止まっている。止まっていたら起動してよい（`aws rds start-db-cluster`）。使い終えて当面使わないなら止める
+- dev の DB は時間帯で止まっている。起動と停止は空さんの指示があるときだけ行う。止まっていたら、何のために起動したいかを添えて聞く
 - dev の `onb-gw-dev` には mysql のクライアントが無い。手元のクライアントで転送先につなぐ
 - `ssh onb-dev`（デモサイトのサーバー）は本番側の VPC にあり、どちらの DB にも届かない
 

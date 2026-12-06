@@ -81,6 +81,7 @@ window.OnbThumbnail.render(params: {
 - 画像の URL は `{assets の URL}/{key}?v={generatedAt}`。`?v=` で Cloudflare のキャッシュを切る
 - `manifest.json` も Cloudflare を通るので、読む側は `?t={今の時刻}` を付けて取る
 - JSON から消えたステップ・子ヒントは、`items` からも画像からも消す
+- データから描けなかったもの（3-2 の手順 6）は、`"unrenderable": true` と `error`（理由）を付けて `hash` を書く。前に撮れた画像があれば `key`・`generatedAt` を残し、無ければ `key` を書かない。読む側は `key` の無い行を無いものとして扱う
 
 ## 3. 撮影 Lambda
 
@@ -92,7 +93,7 @@ Onboarding-Screenshot-Api を作り直す。今の `addScreenshotTaskQueue`（`P
 - EventBridge のルール: `Object Created`、キーが `guides/tours/*/steps_preview.json`・`guides/hints/*/hint_preview.json`・`guides/onb-floats/*/onb-float_preview.json`・`guides/tours/*/makeup_preview.css` のどれかに当たるもの。`makeup_preview.css` は管理画面からは編集できないが、社内で S3 に直接置き換えることがあるので入れる
 - ルールの宛先は SQS。撮影 Lambda は SQS から受ける
 - 同時に動く数は、イベントソースマッピングの `MaximumConcurrency` で抑える
-- 失敗したメッセージは例外を投げて SQS の再試行に乗せ、決まった回数で DLQ に送る
+- 失敗したメッセージは例外を投げて SQS の再試行に乗せ、決まった回数で DLQ に送る。再試行に乗せるのは、ブラウザ・接続の失敗と、残り時間が足りずに撮らなかったものだけ（3-2 の手順 6）
 
 ### 3-2. 1 件の処理
 
@@ -102,6 +103,8 @@ Onboarding-Screenshot-Api を作り直す。今の `addScreenshotTaskQueue`（`P
 4. 撮るものごとにハッシュを計算する。入れるのは、撮るものの JSON（ステップならそのステップとゴールの中の位置、ヒントならその子）、施策全体の `settings`・`customCss`・`meta`、テーマ CSS、サムネイル用ビルドの中身の sha256、撮影側の版の定数。`screenshotUrl` は入れない（今の Screenshot-Api が書き戻しても撮り直しにならないように）
 5. `manifest.json` を読み、ハッシュが同じものは飛ばす
 6. 残ったものを撮り、画像を上書きする。撮り終えたら JSON の ETag を確かめ、撮っているあいだに保存し直されていれば書かない（次のイベントに任せる）
+   - 撮影ページの中で `render()` が投げた・描けた範囲が空だったものは、データから描けない（古い形のデータ・壊れた並びなど）ので再試行しない。`manifest.json` にハッシュと理由を書き、中身が変わるまで撮らない
+   - Lambda の残り時間が 60 秒を切ったら、撮れた分を書いて残りを再試行へ回す。次の回は続きから撮る
 7. `manifest.json` を書き直す
 8. 施策一覧の画像（ツアーはイントロ、ポップアップは先頭のステップ、ヒントは各子、フロートはグループ）が撮り直されたときだけ、DB を更新する。`screenshots` に行を足し（`url` は `?v=` 付きの URL）、`tours.screenshot_id`・`hint_widgets.screenshot_id`（`hint_widget_id` で引く）・`onb_float_groups.screenshot_id` を書き換える。履歴テーブルと `updated_at`・`updated_by` には触らない
 

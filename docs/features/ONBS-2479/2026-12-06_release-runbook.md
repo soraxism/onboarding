@@ -38,6 +38,7 @@
 - ⑤は、release に入っているアナリティクス対応（ONBS-2483、#1289）が master へ出たあとに release へ入れる
 - ③と④のあいだを 1 晩空けるのは、本番の撮影の失敗の件数と画像の見た目を、DB に書く前に確かめるため
 - Slack #onboarding-general の告知は、顧客から見える変化のある 2 日目（④〜⑥）の前に 1 本出す
+- ⑤⑥ の release → master / main の PR では、head のコミットの CodeRabbit のステータスが `Review skipped: automatic reviews are disabled` になるかを見る（ONBS-2484 の確認）。レビューが走ってもマージは進め、空さんと汎用セッションに知らせる
 
 ## ⓪ エディタ拡張
 

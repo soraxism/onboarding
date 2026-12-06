@@ -1,10 +1,24 @@
-# ONBS-2479 本番リリースの手順（下書き）
+# ONBS-2479 本番リリースの手順
 
-出す順番は [実装計画](./2026-12-06_implementation-plan.md) の 3 章（⓪〜⑦）のとおり。この手順書は、本番でそれぞれに何をするかと、既存の施策の撮り直しの進め方を書く。順番と分担は、出す前に空さんと確かめて、この下書きを確定させる。
+出す順番は [実装計画](./2026-12-06_implementation-plan.md) の 3 章（⓪〜⑦）のとおり。この手順書は、本番でそれぞれに何をするかと、既存の施策の撮り直しの進め方を書く。
+
+2026-12-07 に空さんと次のことを決めた。
+
+- 順番と日程は下の「出す順番と日程」の案のとおりにする
+- 本番の S3 への配信 JS 2 本とサムネイル用ビルドの配置は Claude が行う。Cloudflare のキャッシュは、onboarding-web の `npm run purge_cache_prod` にならって配信エンドポイントを prefix でパージする
+- release への PR は、manage-web 以外の 4 本を先に作る。manage-web は、release に入っているアナリティクス対応（ONBS-2483、#1289）が master へ出てから作る
+
+| リポジトリ | PR |
+|---|---|
+| Onboarding-Editor-Extension | #416 |
+| onboarding-web | #1489 |
+| Onboarding-Screenshot-Api | #23 |
+| onboarding-manage-api | #964 |
+| onboarding-manage-web | 未作成（#1289 のあと） |
 
 各段は、`release` へ入れる前と main / master へ出す前に、同じリポジトリを触っている別のセッションへ連絡する（CLAUDE.md「0-1」）。
 
-## 出す順番と日程（案）
+## 出す順番と日程
 
 ⓪〜⑥ はどれも dev で確かめ終えている（[test-checklist](./2026-12-06_test-checklist.md)）。
 

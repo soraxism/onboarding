@@ -1,0 +1,70 @@
+# ONBS-2479 本番リリースの手順（下書き）
+
+出す順番は [実装計画](./2026-12-06_implementation-plan.md) の 3 章（⓪〜⑦）のとおり。この手順書は、本番でそれぞれに何をするかと、既存の施策の撮り直しの進め方を書く。順番と分担は、出す前に空さんと確かめて、この下書きを確定させる。
+
+各段は、`release` へ入れる前と main / master へ出す前に、同じリポジトリを触っている別のセッションへ連絡する（CLAUDE.md「0-1」）。
+
+## ⓪ エディタ拡張
+
+- feature/ONBS-2479 を release → main へ出す。prod の manifest は 1.58.0 に採番済み（ストアの現行より上か、出す前に `ext-version-bump --dry-run` で確かめ直す）
+- `manifest.json` が無いツアーは今の画像を出すので、ほかより先に出してよい。審査を待つ
+
+## ① onboarding-web
+
+- release → master へ出し、prod 用にビルドした 3 ファイルを `assets.onboarding-app.io/js/` へ上げる
+  - `onboarding-init.js`・`onboarding-init-next.js`（配信 JS。処理を関数へ切り出しただけで、表示は変わらない）
+  - `onboarding-thumbnail.js`（サムネイル用ビルド。顧客には配信しない）
+- 上げる前に、S3 の今の版が master のビルドと同じかを確かめる。別の作業のブランチのビルドが上がっていたら、持ち主に知らせてから上げる
+- 配信 JS を上げたら、配信エンドポイントを prefix でパージする（`npm run purge_cache_prod`）
+- 本番のデモサイト（`?env=prod`）で、`docs/testing/scripts/onbs-2479-delivery.mjs` と同じ見比べをする
+
+## ② 撮影 Lambda を本番に出す（DB は書かない）
+
+1. 本番の assets バケットで、EventBridge への通知を有効にする。既存の通知の設定を読み、`EventBridgeConfiguration` を足して書き戻す（`put-bucket-notification-configuration` は設定を丸ごと置き換えるため、既存の Lambda・SQS の通知を消さない）
+2. Onboarding-Screenshot-Api を release → main へ出し、Docker から `serverless deploy --stage prod` を実行する。`THUMBNAIL_DB_WRITE=false` のまま
+3. 本番の確認用プロダクト 392 で、施策を保存して 1 件撮れることを確かめる（`[自動検証]` の施策を作り、終わったらアーカイブしてから消す）
+
+## ③ 既存の施策の撮り直し（影で）
+
+本番で撮る枚数は約 5.9 万枚（ツアー・ポップアップ 50,692、ヒント 7,861、フロート 27。2026-12-06 時点の生きている施策 7,709 件）。施策一覧の画像（約 1 万枚）を先に撮り、ツリーの画像はあとで撮る。
+
+1. 撮影の同時実行を上げる。イベントソースマッピングの `MaximumConcurrency` を CLI で 10 にする。デプロイしても CLI で変えた値は残るので、⑤の最後で必ず 5 に戻す
+2. 施策一覧の画像だけを撮る
+   ```bash
+   node scripts/enqueue-all-thumbnails.mjs --bucket assets.onboarding-app.io \
+     --queue-url https://sqs.ap-northeast-1.amazonaws.com/091413534636/ThumbnailQueue-prod --list-only --rate 5 --send
+   ```
+3. 失敗の件数と DLQ を確かめ、抜き出した画像の見た目を確かめる。データから描けない施策（古い形のデータ・壊れた並び）は `manifest.json` に `unrenderable` で残り、再試行しない
+
+## ④ DB の更新を有効にする
+
+1. 撮影 Lambda の `THUMBNAIL_DB_WRITE` を `true` にして、本番へデプロイし直す
+2. ③で撮った施策一覧の画像を DB に書く（撮り直さない）
+   ```bash
+   node scripts/enqueue-all-thumbnails.mjs ... --list-only --sync-db --rate 5 --send
+   ```
+3. 管理画面の施策一覧で、新しい画像が出ていることを確かめる
+
+## ③' ツリーの画像を撮る
+
+- `--list-only` を付けずに流し直す。施策一覧の画像は撮り直さずに飛ばし、ステップ・ランチャーなどを撮る。同時 10 本で 3〜6 時間かかる見込みなので、夜のうちに流す
+- 終わったら、同時実行を 5 に戻す
+
+## ⑤〜⑦
+
+- ⑤ manage-web: ブラウザでの撮影と「サムネイルを更新」を外す。カードの「サムネイルがありません」の案内も直す
+- ⑥ manage-api: 撮影 API の呼び出し 25 か所と `/file/upload` の screenshot の分岐を外す
+- ⑦ 今の Screenshot-Api の API Gateway・カスタムドメインを外す。先に社外の DNS に参照が残っていないかを確かめる
+
+## dev の撮り直しで分かったこと（2026-12-06）
+
+| 見つかったこと | 直し |
+|---|---|
+| Lambda の Chromium は `--single-process` で、撮るたびに作るコンテキストでページを開けない | 既定のコンテキストで開き、保存データを消す |
+| ステップの `loc` で、配信 JS が別のページへ移動する | サムネイル用ビルドで `loc` を空にする |
+| `isAutoSearchFocusElement` が false のステップは `delayBefore` を待つ | `delayBefore` を 0 にする |
+| ランチャーを出さない設定のツアーは描けない | 出したときの見た目を描く |
+| ツアーからポップアップに変えた施策は、2 つ目以降のゴールが残る | ポップアップは先頭のゴールだけを撮る |
+| ステップが 100 を超える施策は 300 秒に収まらない | 残り 60 秒で打ち切り、続きをキューへ入れ直す |
+| 古い形のデータ（`settings` が無い・`goals` だけ・消えたカテゴリを指す並び）は描けない | 再試行せず、`manifest.json` に `unrenderable` で残す |
+| dev の DB は夜に止まる | 撮り直しの途中で止まると DB を読めずに失敗する。dev で流すときは DB の状態を見る |

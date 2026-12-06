@@ -7,6 +7,7 @@
  * あわせて、dev の S3 の onboarding-thumbnail.js を読み込み、window.OnbThumbnail.render が関数になるかを見る。
  *
  *   node docs/testing/scripts/onbs-2479-delivery.mjs --before-dir=<origin/master の build/dev/s3>
+ *   node docs/testing/scripts/onbs-2479-delivery.mjs --env=prod --before-dir=<本番の S3 から控えた 1 つ前の版>   # リリース後の本番の確認（391・392）
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -19,9 +20,13 @@ const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.spli
 const beforeDir = arg('before-dir')
 if (!beforeDir) throw new Error('--before-dir=<origin/master の build/dev/s3> を指定する')
 
-const env = getEnv('dev')
+const envKey = arg('env') ?? 'dev'
+const env = getEnv(envKey)
+const ASSETS = envKey === 'prod' ? 'https://assets.onboarding-app.io' : 'https://dev-assets.onboarding-app.io'
+// 配信 JS を返すエンドポイント（dev-api / api）。この応答を差し替えて、変更前・今の配信 JS を流し込む
+const IGNITION_ROUTE = new RegExp(`^${env.ignitionBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
 const credentials = loadCredentials('dev')
-const outDir = prepareArtifactDir('onbs-2479-delivery')
+const outDir = prepareArtifactDir(`onbs-2479-delivery-${envKey}`)
 const JS_FILE = { legacy: 'onboarding-init.js', next: 'onboarding-init-next.js' }
 
 const results = []
@@ -71,8 +76,8 @@ const runOnce = async (product, variant) => {
   // 今の版も dev の S3 から取ってきて、変更前と同じ差し替えで流し込む
   const body = variant === 'before'
     ? fs.readFileSync(path.join(beforeDir, JS_FILE[product.key]), 'utf-8')
-    : await (await context.request.get(`https://dev-assets.onboarding-app.io/js/${JS_FILE[product.key]}?t=${Date.now()}`)).text()
-  await page.route('**/dev-api.onboarding-app.io/v1/onboarding-init*', (route) =>
+    : await (await context.request.get(`${ASSETS}/js/${JS_FILE[product.key]}?t=${Date.now()}`)).text()
+  await page.route(IGNITION_ROUTE, (route) =>
     route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body }))
   const errors = []
   page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text().slice(0, 120)))
@@ -144,8 +149,8 @@ console.log('\n=== サムネイル用ビルド ===')
 {
   const context = await browser.newContext()
   const page = await context.newPage()
-  const res = await context.request.get(`https://dev-assets.onboarding-app.io/js/onboarding-thumbnail.js?t=${Date.now()}`)
-  record(res.status() === 200, 'dev の S3 の onboarding-thumbnail.js が取れる', String(res.status()))
+  const res = await context.request.get(`${ASSETS}/js/onboarding-thumbnail.js?t=${Date.now()}`)
+  record(res.status() === 200, `${envKey} の S3 の onboarding-thumbnail.js が取れる`, String(res.status()))
   await page.setContent('<!doctype html><html><head></head><body></body></html>')
   await page.addScriptTag({ content: await res.text() })
   const type = await page.evaluate(() => typeof window.OnbThumbnail?.render)

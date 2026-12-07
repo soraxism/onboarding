@@ -1,0 +1,46 @@
+# ONBS-2487 リリースと古い分の作成の手順
+
+バッチだけを出す。API と画面は変わらない。古い分の作成は 19 時以降に流し、日次（01:35）の前に止める。
+
+## 1. 作業用の表を作る
+
+本番の report_db（writer）に、dev で使ったものと同じ DDL で空の表を作る。
+
+```sql
+CREATE TABLE onboarding_report_db.`event_login_visit_backfill` (
+  `product_id` int(10) unsigned NOT NULL COMMENT 'プロダクトID',
+  `uuid_hash` binary(16) NOT NULL COMMENT 'uuid の WEIGHT_STRING の md5(UNHEX)',
+  `date` date NOT NULL COMMENT 'ログインした日(JST, yyyy-mm-dd)',
+  PRIMARY KEY (`product_id`,`uuid_hash`,`date`),
+  KEY `idx_event_login_visit_backfill_date` (`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='ONBS-2487 古い分の作成（login-prev-visits-backward）用の来た日。作り終えたら消す';
+```
+
+作り終えたら `DROP TABLE onboarding_report_db.event_login_visit_backfill;` で消す（dev も同じ）。
+
+## 2. バッチのリリース
+
+[docs/release/batch-prod-release.md](../../release/batch-prod-release.md) の 1〜2 に沿う。
+
+1. release → main を merge commit でマージし、`gh release create` でタグを打つ（feature を含むので 4.24.0）
+2. タグから detached のワークツリーを切り、`echo y | bash scripts/push.sh prod report-event-summary` で push する
+3. `docs/release/scripts/batch/register_td.sh prod-report-event-summary-batch <日付タグ>` で新しいリビジョンを作る
+
+日次の処理は、ログの文言に表の名前が足されただけで変わらない。ルール `every_twelve_hours` は、古い分の作成を新しいリビジョンで流して終了コード 0 を確かめてから切り替える。
+
+## 3. 古い分を作る（19:00〜01:00）
+
+新しいリビジョンで `login-prev-visits-backward 2025-12-01 2026-08-26` を流す。ネットワーク設定はルールの prod のターゲットのものを使う（ONBS-2483 の手順書の「3. 過去ぶんを作る」と同じ）。
+
+- 01:00 になっても終わっていなければ止める。次の夜は、ログに最後に出た `login prev visits rebuilt` の日の前日を終了日にして流し直す
+- 作業用の表にある日は入れ直さないので、流し直しても最初の準備はほぼかからない
+- 1 日約 2 分なら 269 日は約 9 時間かかり、1〜2 晩で終わる見込み
+
+## 4. 照合と片付け
+
+reader で、足した範囲にかかる期間の端末数を `COUNT(DISTINCT uuid)` と比べる（365・148・253・309 の 30 日・92 日）。一致したら作業用の表を消す。
+
+## 実行記録
+
+| 時刻 | 内容 |
+|---|---|

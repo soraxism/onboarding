@@ -1,18 +1,20 @@
 /**
- * ONBS-2479: manage-web からブラウザでのサムネイルの撮影を外したあとの、dev の管理画面の確認。
+ * ONBS-2479: manage-web からブラウザでのサムネイルの撮影を外したあとの、管理画面の確認。
  *
- * - 248（新版）の施策一覧のカードの画像が、撮影 Lambda の画像（manage/thumbnail/...）か（M1）
+ * - 248（本番は 392。どちらも新版）の施策一覧のカードの画像が、撮影 Lambda の画像（manage/thumbnail/...）か（M1）
  * - カードのメニューと施策の詳細に「サムネイルを更新」が無いか（M2）
  * - ツアーを作ると /tours/{id} へ移り、「サムネイルを作成中」の通知が出ないか（M3）。
  *   そのツアーの施策一覧の画像が撮影 Lambda で付くか（M4）。付く前のカードの案内も見る（M6）
  * - ヒントを作ると、セレクターが空の警告が出て、オプションのパネルが開くか（M5）
  *
+ * 本番（リリース後の確認）は --env=prod を付ける。392（新版）で操作する。
  * エージェント用の Chrome（chrome-agent）のログインを使う。作った施策は onbs-2479-cleanup.mjs で消す。
  *
  *   chrome-agent start
  *   node docs/testing/scripts/onbs-2479-manage-check.mjs
  *   node docs/testing/scripts/onbs-2479-manage-check.mjs --menu-of='<施策の名前>'   # M1・M2 だけ
  *   node docs/testing/scripts/onbs-2479-manage-check.mjs --hint-only               # M1・M5 だけ
+ *   node docs/testing/scripts/onbs-2479-manage-check.mjs --list-only               # M1 だけ
  */
 import path from 'node:path'
 import { loadCredentials, loadPlaywright, prepareArtifactDir } from './lib/env.mjs'
@@ -20,9 +22,9 @@ import { getEnv, applyBasicAuthByHost, openGuideList, buildTourName, blockSelfGu
 
 setTimeout(() => { console.error('global timeout'); process.exit(2) }, 15 * 60 * 1000)
 
-const ENV = getEnv('dev')
+const ENV = getEnv(process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev')
 const product = ENV.products.next
-const c = loadCredentials('dev')
+const c = loadCredentials(ENV.key)
 const outDir = prepareArtifactDir('onbs-2479-manage')
 const HINT_WARNING = 'このヒントは対象要素のセレクターが設定されていないため'
 
@@ -36,7 +38,7 @@ const browser = await loadPlaywright().chromium.connectOverCDP('http://127.0.0.1
 const context = browser.contexts()[0]
 await applyBasicAuthByHost(context, c)
 // dev の管理画面には本番の埋め込みタグが入っていて、ガイドのオーバーレイがクリックを遮る
-await blockSelfGuides(context, 'dev')
+await blockSelfGuides(context, ENV.key)
 const page = await context.newPage()
 const shoot = (name) => page.screenshot({ path: path.join(outDir, `${name}.png`) }).catch(() => {})
 
@@ -132,6 +134,7 @@ try {
   const fresh = srcs.filter((s) => s.includes('/manage/thumbnail/'))
   const old = srcs.filter((s) => s.includes('/manage/screenshot/'))
   record(srcs.length > 0 && old.length === 0, 'M1 カードの画像が撮影 Lambda の画像', `画像 ${srcs.length} 枚 / 新しい仕組み ${fresh.length} / 古い仕組み ${old.length}`)
+  if (process.argv.includes('--list-only')) throw Object.assign(new Error('done'), { done: true })
   if (process.argv.includes('--hint-only')) {
     const hintName = buildTourName('ONBS-2479', 'ヒントの警告')
     const hintId = await createGuide('ヒント', hintName, '/hints')
@@ -196,7 +199,7 @@ try {
   record(added.status < 400, 'A2 エディタ API でステップを足せる', String(added.status))
 
   await checkMenuAndDetail(tourName)
-  record(emptyText === null || /サムネイルがありません。.*編集が行われた際に自動で生成されます。/.test(emptyText), 'M6 付く前のカードの案内', emptyText ?? '付く前のカードを見られなかった（すぐ付いた）')
+  record(emptyText === null || /サムネイルがありません。.*作成・編集のあと、少し待つと自動で生成されます。/.test(emptyText), 'M6 付く前のカードの案内', emptyText ?? '付く前のカードを見られなかった（すぐ付いた）')
 
   // M5: ヒントを作る（M2 で開いた詳細を閉じるため、一覧を開き直してから作る）
   await openGuideList(page, product, c.manage, ENV.accountName)

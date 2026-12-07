@@ -226,7 +226,7 @@ manage-api の feature/ONBS-2479 を develop へマージした（d5a1c7d5）。
 | Q3 | 本番の旧関数のロググループを、消える前に残す | OK。2 本とも `s3://onboarding-lambda-archive/ONBS-2479/cloudwatch-logs/` へ書き出した。`addScreenshotTaskQueue-prod` は 824,093 件、`generateScreenshot-prod` は 2,015,279 件で、どちらも 2023-09-21〜2026-12-07 の分。10/14 の不正アクセスの証跡として、不正アクセス対応で ONBS-2179 に記録し、2027-10-31 まで残す。書き出しのあいだだけ足したバケットポリシーは外した |
 | Q4 | dev へ出したあと、撮影 Lambda が描画から DB への書き込みまで動く | OK。248 のツアー 1441 で確かめた。preview JSON を置き直すと、S3 のイベントで 2 秒後に撮影 Lambda が動いた。manifest の hash をずらして送ると、施策一覧の画像を撮って DB に書いた |
 | Q5 | 本番へ出したあと、旧 API の関数・キュー・API Gateway・ロググループが残らず、撮影 Lambda が動く | OK。11:59 UTC にデプロイを終えた。残ったのは `generateThumbnail-prod` だけで、環境変数は 10 個、`THUMBNAIL_DB_WRITE=true`。ESM は有効で同時実行は 5 のまま。392 のツアー 8531 で、Q4 と同じ 2 つを確かめた |
-| Q6 | manage-api の security-monitor の除外から旧 API を外す | release への PR #971 を作った。名前に `screenshot` を含む REST API は本番・dev とも 0 件 |
+| Q6 | manage-api の security-monitor の除外から旧 API を外す | OK。manage-api 5.130.0 で本番へ出した（12:07 UTC）。本番の除外は `onboarding-api-prod,onboarding-ai-server-prod` になり、手で 1 回流すと、検査 3 件・WebACL なし 0 件だった。名前に `screenshot` を含む REST API は、本番・dev とも 0 件。dev の security-monitor は、次に develop へ push されたときのデプロイで同じ値になる |
 
 デプロイは dev・本番とも約 27 分かかった。消した旧関数が VPC の中にあり、ENI の解放を待つためで、そのあいだも撮影 Lambda は更新済みで動いていた。
 

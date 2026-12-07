@@ -280,8 +280,12 @@ feature / hotfixes ブランチ
 
 - PR先は必ず `release`（`release` がないリポジトリのみ main / master）
 - マージ方式は **squash merge**
-- **CodeRabbit の自動レビューは走らない**。release のあるリポジトリは `.coderabbit.yaml` で自動レビューを止めている（ONBS-2484）。
-  レビューを受けたいときは明示的にトリガーする
+- **CodeRabbit は自動でレビューする**（ONBS-2490）。release は組織の画面の設定で自動レビューの対象ブランチにしてある
+- 例外として、作業ブランチの `.coderabbit.yaml` に `enabled: false` が残っていると自動では走らない。
+  CodeRabbit は作業ブランチ側の yaml を読むため、ONBS-2484 の版（自動レビューを止めていた版）が入った main / master から
+  切ったブランチがこれに当たる。main / master へ ONBS-2490 の版が入るまでは、走らなければ明示的にトリガーする
+- **PR のタイトルに `Release` を含めない**（大文字・小文字を問わず、`release` も同じ）。release → main / master の PR を
+  外すための設定（`ignore_title_keywords`）に当たり、自動レビューされない
 
 ```bash
 gh pr comment {PR番号} --body "@coderabbitai review"
@@ -323,13 +327,10 @@ npm run coverage-map
   無いと初期化で落ち、spec が全件失敗する
 - PR 本文に、両コマンドを通したこと（止める側が「指摘なし」・監査の件数）を書く
 
-#### push ごとにトリガーが必要
-
-**指摘に対応して push しても再レビューは自動で走らない。** 新しいコミットの
-commit status に `Review skipped: reviews are disabled for this base branch` が付く。
-push のたびに `@coderabbitai review` を打つこと。
-
 #### レート制限は 5 レビュー/時
+
+**枠を超えたときの従量課金は止めている**（2026-12-07 から）。枠を超えると、空くまで待つ。
+自動レビューは push のたびにも走るので、**指摘への対応は小分けに push せず、まとめて 1 回で push する。**
 
 トリガーが `⚠️ Action not completed / Review rate limited.` で拒否されることがある。
 1時間あたり5レビューまでで、**複数リポジトリを同時にPRすると初回で枠を使い切る**
@@ -403,7 +404,7 @@ gh api repos/stands/{repo}/pulls/{PR番号}/reviews \
 - **CodeRabbit のレビューは待たずにマージしてよい**。差分は作業ブランチ → `release` のPRで
   すでにレビュー・対応済みであり、同じ内容への重複レビューになる。
   ここで待つと修正が本番へ届くのが遅れるだけなので、`pending` のままマージして差し支えない
-  （release のあるリポジトリは `.coderabbit.yaml` で自動レビューを止めているので、このPRでも走らない。ONBS-2484）
+  （release のあるリポジトリは `.coderabbit.yaml` でタイトルに `Release` を含む PR を自動レビューから外しているので、このPRでは走らない。ONBS-2490）
 
 ### 3. 他者の実装が混じっていないかの確認（必須）
 

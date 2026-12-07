@@ -215,6 +215,21 @@ manage-api の feature/ONBS-2479 を develop へマージした（d5a1c7d5）。
 | P15 | ③' で本番 DB に負荷をかけない | OK。読み込み側の CPU は最大 47% で、上位の SQL は管理画面の API のものだった。書き込み側は、13:36 JST から日次の集計バッチの後始末で 60〜98% まで上がった。後始末は ONBS-2483・2487 の古い分の作成で残った行を消す処理で、15:56 JST にアナリティクス対応のセッションが止めた。そのあいだも、撮影 Lambda の SQL は Performance Insights の上位に入らなかった |
 | P16 | 終わったあと、撮影 Lambda の同時実行を 5 に戻す。今の撮影 API はこのあいだも呼ばれない | OK。07:23 UTC に ESM の `MaximumConcurrency` を 10 から 5 にした（有効のまま）。今の撮影 API は、manage-api のデプロイ前の 02:30 UTC までは呼ばれていて、そのあと 07:20 UTC まで 0 回 |
 
+## 旧撮影 API の片付け（⑦）
+
+12/8 の予定だったが、空さんの判断で 2026-12-07 の夜に前倒しした。Onboarding-Screenshot-Api 1.7.0 で、旧 API の関数 2 つと、それだけが使っていたコード・`ScreenshotQueue`・API Gateway・レイヤーの依存（`@stands/onboarding-html-template` など）を消した。社内パッケージがなくなったので、デプロイに `.npmrc` のトークンも要らなくなった。
+
+| # | 確認すること | 結果 |
+|---|---|---|
+| Q1 | 消す前に、旧 API が呼ばれていない | OK。本番は manage-api のデプロイ（02:35 UTC）から 11:30 UTC まで 0 回。dev は 02:55 UTC に 2 回あったが、03:15 UTC に manage-api の dev を出し直したあとは 0 回 |
+| Q2 | 旧 API の入り口を消す。社外の DNS に残っていない | OK。`onboarding-app.io` の DNS は Route53 だけ。dev・本番とも、Route53 の A レコード・ベースパスのマッピング・カスタムドメインを消した。消す前の設定は scratchpad に控えた。証明書は他と共用なので残した |
+| Q3 | 本番の旧関数のロググループを、消える前に残す | OK。2 本とも `s3://onboarding-lambda-archive/ONBS-2479/cloudwatch-logs/` へ書き出した。`addScreenshotTaskQueue-prod` は 824,093 件、`generateScreenshot-prod` は 2,015,279 件で、どちらも 2023-09-21〜2026-12-07 の分。10/14 の不正アクセスの証跡として、不正アクセス対応で ONBS-2179 に記録し、2027-10-31 まで残す。書き出しのあいだだけ足したバケットポリシーは外した |
+| Q4 | dev へ出したあと、撮影 Lambda が描画から DB への書き込みまで動く | OK。248 のツアー 1441 で確かめた。preview JSON を置き直すと、S3 のイベントで 2 秒後に撮影 Lambda が動いた。manifest の hash をずらして送ると、施策一覧の画像を撮って DB に書いた |
+| Q5 | 本番へ出したあと、旧 API の関数・キュー・API Gateway・ロググループが残らず、撮影 Lambda が動く | OK。11:59 UTC にデプロイを終えた。残ったのは `generateThumbnail-prod` だけで、環境変数は 10 個、`THUMBNAIL_DB_WRITE=true`。ESM は有効で同時実行は 5 のまま。392 のツアー 8531 で、Q4 と同じ 2 つを確かめた |
+| Q6 | manage-api の security-monitor の除外から旧 API を外す | release への PR #971 を作った。名前に `screenshot` を含む REST API は本番・dev とも 0 件 |
+
+デプロイは dev・本番とも約 27 分かかった。消した旧関数が VPC の中にあり、ENI の解放を待つためで、そのあいだも撮影 Lambda は更新済みで動いていた。
+
 ## 確認中に見つかった、今の仕組みの問題
 
 - 今の Screenshot-Api は、続けて保存した変更をプレビュー JSON から消す。2026-12-05 16:36 UTC に、ツアー 1501 でブロックの保存 2 回とカバー画像の保存を数秒のうちに行った。ブロックの保存で走った撮影は、カバー画像の保存より前に JSON を読み、そこに `screenshotUrl` を足して書き戻したので、カバー画像が消えた。消えた状態で公開すると、公開中の設定からも消える

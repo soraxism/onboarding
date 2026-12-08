@@ -38,3 +38,11 @@ release から main へマージし、タグを作る。管理画面の API な�
 
 | 時刻 | 内容 |
 |---|---|
+| 18:59 | manage-api #974・batch #218 を release へ squash マージ（再レビューの指摘 0 件） |
+| 19:01 | 本番 report_db にマイグレーションを適用（`prod_launch.py`）。表を空にする前は 7,895,534 行。主キーと 4 つの索引に `start_date`、`built_through` 列ができたことを確かめた |
+| 19:02 | #onboarding-general に告知。manage-api を main へマージ（#979）、5.132.0 |
+| 19:05 | batch を main へマージ（#219）、4.25.0。`report-site-access` のイメージ 20261208.01 を push、タスク定義 rev 5 |
+| 19:09 | manage-api の本番デプロイ成功（`mngV1SiteAccessReportPages-prod` 19:07 更新） |
+| 19:10〜19:42 | rev 5 で `page-visits 2026-12-08 2026-12-08` を手動実行。終了コード 0、`recent pages built` が 5 期間分出た。32 分かかった（見込みは 10 分前後） |
+| 19:44 | `prod-report-site-access-batch` ルールを rev 5 へ切り替え |
+| 19:45〜19:51 | 本番の確認（確認項目書の本番の節）。「リリース完了です」を返信 |

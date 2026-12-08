@@ -22,7 +22,7 @@
 onboarding-manage-api/mysql/migrations/20261208_add_start_date_to_event_page_view_recent_pages.sql
 ```
 
-- `SHOW CREATE TABLE event_page_view_recent_pages` で、主キーと 4 つの索引に `start_date` が入ったことを確かめる
+- `SHOW CREATE TABLE event_page_view_recent_pages` で、主キーと 4 つの索引に `start_date` が入り、`built_through` の列があることを確かめる
 
 ## 2. onboarding-manage-api
 

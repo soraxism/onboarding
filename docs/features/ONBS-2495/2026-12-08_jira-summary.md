@@ -4,7 +4,7 @@
 
 ## 問題点
 
-サイトアクセスのページ別一覧は、ONBS-2474 で「直近 7 日間」だけを夜間バッチがまとめておく形にした（`event_page_view_recent_pages`）。それ以外の期間は、 API が前に来た日の表（`event_page_view_by_page_prev_visit`）を毎回パスごとにまとめ直している。
+サイトアクセスのページ別一覧は、ONBS-2474 で「直近 7 日間」だけを夜間バッチがまとめておく形にした（`event_page_view_recent_pages`）。それ以外の期間は、API が前に来た日の表（`event_page_view_by_page_prev_visit`）を毎回パスごとにまとめ直している。
 
 2026-12-08 に 148 で一覧の SQL を本番の reader で測った。
 

@@ -510,6 +510,25 @@ GitHub Actions で自動同期される。同期ワークフローがないリ�
 - main には本番に出ていない他者の共通部分の変更が入っていることがある。一緒に出るものを担当者に確認してから進める
 - format-cf-logs は出力へ追記するため手動実行しない（二重になる）。切り替えたあと定期実行で確かめる
 
+### 9. onboarding-web の配信 JS の本番反映
+
+**配信 JS（`onboarding-init.js` / `onboarding-init-next.js`）は master へのマージとタグ発行では本番に出ない。**
+タグを打ったあと、master を `npx webpack --config webpack.prod.js` でビルドし、`build/prod/s3/` の 2 ファイルを
+本番の S3（`assets.onboarding-app.io/js/`）へ上げる。
+
+**上げたら、Cloudflare のキャッシュを onboarding-web の npm scripts で消す。** curl などで自前の API 呼び出しを組まない。
+
+```bash
+cd onboarding-web            # .env.local（git 管理外）は本体のチェックアウトにしか無い
+npm run purge_cache_prod     # api.onboarding-app.io/v1/onboarding-init を prefix で消す
+```
+
+- エンドユーザーのページは、配信 JS を `api.onboarding-app.io/v1/onboarding-init` の応答として受け取る。
+  `assets.onboarding-app.io/js/*.js` を消しても届かない
+- 消したあと、検証用プロダクト（391 / 392）の配信 API の応答に変更が入っていることを確かめてから「リリース完了です」を送る
+- dev（`dev-api`）はキャッシュされないので、消さなくてよい
+- なぜ: 2026-12-09、ONBS-2509 のリリースで、空さんから「本番のキャッシュは onboarding-web の npm scripts を使う」と指示があった
+
 ## dev 環境へのデプロイ（動作確認の前に行う）
 
 **dev 環境は `develop` ブランチから作られる。** 作業ブランチに実装しただけでは

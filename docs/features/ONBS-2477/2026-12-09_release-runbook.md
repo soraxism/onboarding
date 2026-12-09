@@ -1,0 +1,98 @@
+# ONBS-2477・ONBS-2502 リリース手順
+
+CSV 出力の依頼制（ONBS-2477）とアナリティクスの一般公開（ONBS-2502）を、2026-12-10 に一緒に出す。時刻は空さんが決める。設計は [2026-12-08_design.md](2026-12-08_design.md)、dev の確認は [2026-12-08_test-checklist.md](2026-12-08_test-checklist.md) と [ONBS-2502 の確認項目](../ONBS-2502/2026-12-09_test-checklist.md) にある。
+
+| リポジトリ | PR | 中身 |
+|---|---|---|
+| onboarding-manage-api | #980 | CSV の依頼・一覧・ダウンロード・削除の API、作成用の Lambda、バケット・テーブル・アラーム |
+| onboarding-manage-web | #1299 | アナリティクスの一般公開、ナビのガイド・チャットの出し分け、チャットのレポート画面の削除、成果計測の欄 |
+| onboarding-manage-web | #1301 | 作成を開始・作成済みの CSV の一覧・削除・ダウンロード済み（#1299 の上に乗せている） |
+
+## 順番
+
+| 順 | 対象 | 理由 |
+|---|---|---|
+| 1 | manage-api を main へ | 新しい API とリソースができる。画面はまだ同期の API を使うので、利用者から見た変化はない |
+| 2 | canvas に 2-8 を足す | 1 日の依頼数のアラームが本番で鳴りうるようになる。文案は [2026-12-08_canvas-draft.md](2026-12-08_canvas-draft.md) にある |
+| 3 | manage-web を master へ | #1299 → #1301 の順で release へ入れ、release → master は 1 回で出す |
+
+**manage-web を manage-api より先に出さない。** 画面が呼ぶ新しい API がなく、CSV を作れなくなる。
+**#1299 だけを先に master へ出さない。** #1301 がないと、一般のユーザーが CSV 出力の画面で同期のダウンロードを使い、作成が途中で止まる元の問題に当たる。
+Chromatic の枠を減らさないよう、manage-web の master へのマージは 1 回にまとめる。2026-12-09 に谷川さんから頼まれた。
+
+告知は 1 本にまとめ、1 の main へのマージの前に #onboarding-general へ流す。文案は [2026-12-09_release-announcement-draft.md](2026-12-09_release-announcement-draft.md) にある。
+
+## 0. 出す前に
+
+- 両リポジトリで `git log --format='%h %an %s' origin/{main,master}..origin/release` を見て、他の人の分が入っていないかを確かめる。入っていたら一覧を空さんに見せて、一緒に出してよいかを聞く
+- `ListAgents` で manage-api・manage-web を触っているセッションを探し、出すものと時刻を `SendMessage` で伝える
+- #980・#1301 の CodeRabbit の指摘が残っていないこと、#1301 の Chromatic（UI Tests）が通っていることを確かめる
+- 直前のタグを確かめる。2026-12-09 時点では manage-api が 5.132.0、manage-web が 7.130.0 なので、どちらも feature を含むため 5.133.0・7.131.0 になる
+
+## 1. manage-api
+
+1. #980 を release へ squash マージする
+2. main で同じデプロイの CI が回っていないことを確かめる
+3. #onboarding-general に告知する
+4. release → main の PR（`20261210 Release`）を作り、マージコミットでマージする
+5. 本番のデプロイが終わったら、できたものを確かめる
+   - バケット `prod-onboarding-csv-export`。公開アクセスの停止、暗号化、ライフサイクル（`exports/` 7 日・`athena-results/` 1 日）、バケットポリシーが入っている
+   - テーブル `csv_export_jobs_prod`（TTL）
+   - 関数 4 つ（`mngV1ReportCsvExports`・`mngV1ReportCsvExportsDownloadUrl`・`mngV1ReportCsvExportsExportId`・`mngV1ReportCsvExportWorker`）と失敗の送り先 `mngV1ReportCsvExportWorkerFailure`
+   - アラーム `[PROD] 管理画面 CSV 作成の依頼数の上限`（通知先が manage-api-security-alert-prod）
+   - 作成用の Lambda のロールで、SES の送信が `support@onboarding-app.io`・`onboarding-app.io` だけ allowed になる（IAM のシミュレーター）
+6. `gh release create 5.133.0 --target main` でタグとリリースノートを作る
+
+2026-12-09 時点で、本番にバケットとテーブルはまだなく、名前は衝突しない。
+
+## 2. canvas
+
+#manage-api-security-alert-prod の canvas「セキュリティ通知の対応マニュアル」に、文案の 1（通知の一覧の 1 行）と 2（2-8 の章）を足す。
+
+## 3. manage-web
+
+1. #1299 を release へ squash マージし、続けて #1301 を squash マージする。#1301 の差分には #1299 の分も入っているが、同じ中身なので衝突しない。衝突したら止めて確かめる
+2. master で同じデプロイの CI が回っていないことを確かめる
+3. release → master の PR を作る。タイトルは `20261210 Release` で、同じ日の 2 本目なら `20261210 Release_01` にする。Chromatic と typecheck が通るのを待ってから、マージコミットでマージする。待たずにマージすると、Chromatic が「master 未取り込み」で失敗する
+4. 本番のデプロイが終わったら、下の「本番の確認」を進める
+5. `gh release create 7.131.0 --target master` でタグとリリースノートを作る
+
+## 本番の確認
+
+検証用プロダクト（391 / 392）で、`credentials.local.md` の本番の確認用ユーザー（一般ユーザー・二要素認証なし）で行う。chrome-agent につなぎ、ログインは人に頼まない。顧客のプロダクトには触らない。
+
+| # | 確認すること | 期待 |
+|---|---|---|
+| 1 | 一般ユーザーで左のメニューのアナリティクスを開く | ガイドのタブで施策成果・ガイドレポート・カスタムイベントレポート・サイトアクセス・AI利用レポート・CSV出力が出て、開ける。チャットのタブではサイトアクセス・AI利用レポート・CSV出力だけが出る |
+| 2 | チャットのタブのメニュー | 「レポート」がない。`/ai/report` を開いても、チャットのレポートの画面は出ない |
+| 3 | 391 の CSV 出力で、ログイン数・直近 7 日を「作成を開始」 | 受け付けの通知が出て、一覧に作成中で並ぶ。開いたままで自動で作成済みに変わり、［ダウンロード］が出る |
+| 4 | 作成用の Lambda のログ | 送信 1 件・SES の応答 200・ERROR 0 件 |
+| 5 | ［ダウンロード］ | CSV が保存され、状態が「ダウンロード済み」に変わる。ファイル名と BOM が今までと同じ |
+| 6 | ［削除］→ 確認の［OK］ | 「CSVを削除しました。」が出て、一覧から消える |
+| 7 | 旧レポートメニュー（`/report`）の CSV | 同じく「作成を開始」と一覧が出る |
+| 8 | 392 で施策の公開設定を開く | 一般ユーザーでも「成果計測」の欄が出る。設定はしない（閉じる） |
+| 9 | ⓘ の注記 | 「CSVは「作成を開始」をクリックしたユーザーに限りダウンロードできます。作成から7日後に削除されます。」 |
+
+確認で作った CSV は、6 で消したもの以外も 7 日で消える。
+
+大きなデータでメモリが増えないことは、自社プロダクト「オンボーディング管理画面」（148）で CSV を 1 件作って見てよい（2026-12-08 空さんの了承）。148 は一般の確認用ユーザーでは開けないので、システム管理者でのログイン（二要素認証のコードは人が入れる）が要る。必須にはしない。
+
+すべて済んだら、告知のスレッドに「リリース完了です」と返信し、Jira の ONBS-2502・ONBS-2477 を完了にする。
+
+## 戻すとき
+
+- manage-web だけを戻せば、画面は同期の CSV ダウンロードに戻る。同期の API は manage-api に残してある
+- manage-api を戻すと、作成済みの CSV が取れなくなる。manage-web を先に戻してから戻す
+- バケットとテーブルは CloudFormation の削除で消える。バケットに CSV が残っていると削除に失敗するので、戻すときは中身を確かめてから決める
+
+## 出したあと
+
+- E2E のレビュー（`e2e-checklist-reviewer`）を、manage-web で起動したセッションで通す
+- 同期の API（`/v1/report`・`/v1/error-report`）と、使わなくなった画面のコードの片付けを、本番に出して 1 週間ほどで別のチケットで行う（設計の「同期の API は依頼制を出してから 1 週間ほどで消す」）
+- 旧レポートの導線をシステム管理者だけにする ONBS-2503 は、12/18 15:00 ごろに出す。#1299 より先に release へ入れない
+
+## 実行記録
+
+| 時刻 | 内容 |
+|---|---|
+| | |

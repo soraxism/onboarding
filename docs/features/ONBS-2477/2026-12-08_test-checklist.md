@@ -101,14 +101,14 @@ manage-api・manage-web を dev へ出したあとに、248 の CSV 出力で見
 
 | # | 確認すること | 期待 | 結果 |
 | --- | --- | --- | --- |
-| 32 | 作成済みの行の［ダウンロード］を押す | 保存が始まり、状態がすぐ「ダウンロード済み」に変わる。［ダウンロード］と［削除］は出たまま。［最新の状態にする］で取り直しても「ダウンロード済み」のまま || OK（押した直後、一覧を取り直す前に「ダウンロード済み」に変わった。［最新の状態にする］のあとも同じ。［ダウンロード］［削除］は出たまま） |
-| 33 | 32 の行をもう一度ダウンロードする | 取れる。`csv_export_jobs_dev` の `downloaded_at` は 1 回目の時刻のまま || OK（2 回目も URL が出た。一覧の `downloaded_at` は 1 回目の時刻のまま） |
-| 34 | 作成済みの行の［削除］→［キャンセル］ | 確認に「この CSV を削除します。削除すると元に戻せません。」が出て、［キャンセル］では消えない || OK（確認の文言が出て、［キャンセル］では DELETE を送らず、行も残った） |
-| 35 | 作成済みの行の［削除］→［削除する］ | 一覧から外れ、「CSVを削除しました。」が出る。S3 の `exports/{account}/{product}/{export_id}/` が空になる。記録は残り、`status` が `deleted`・`deleted_at` があり・`s3_key` が無い。`[CSV_EXPORT] deleted` と監査ログが export_id で残る。消した export_id でダウンロード URL を求めると 404 || OK（200・「CSVを削除しました。」・行が 11→10。一覧の API にも出ない。記録は `status`=`deleted`・`deleted_at` あり・`s3_key` なし、S3 の置き場所は 0 件。`[CSV_EXPORT] deleted` と監査ログが export_id で残った。消したあとのダウンロード URL は 404） |
-| 36 | 作成を待っている行 | ［削除］が出ない。API に直接 DELETE を送ると 409 || OK（作成中の行に［削除］は 0 個。API に直接送ると 409・`CSV_EXPORT_IN_PROGRESS`） |
-| 37 | 他人の export_id・ほかのプロダクトで DELETE を送る | 404（他人）・403（権限の無いプロダクト）。何も消えない || OK（無い export_id は 404、権限の無いプロダクトは 403。他人の export_id は、ダウンロードと同じく本人の ID で引くので見つからない。単体テストと、前の #9 の確認で見ている） |
-| 38 | 権限 | `lambda-api-default` の `s3:DeleteObject`（`exports/`）が、IAM のシミュレーターでバケットポリシーにより拒否される。作成用の Lambda の後片付け（`athena-results/` の削除）は今までどおり動く || OK（IAM のシミュレーターに dev のバケットポリシーを当てて、`exports/` の DeleteObject は `lambda-api-default`・作成用の Lambda のロールとも explicitDeny、削除のロールは allowed。`athena-results/` の DeleteObject は作成用の Lambda のロールが allowed、`lambda-api-default` は explicitDeny。確認の間の作成で、後片付けの失敗のログは 0 件・`athena-results/` は空） |
-| 39 | 削除済みの依頼の数え方 | `csv_export_jobs_dev` をその user_id で読み、今日の記録の件数に削除済みが入っている（件数だけで見る）。もう一度同じ export_id で DELETE を送ると 404 || OK（その人の今日の記録 13 件のうち、削除済みが 1 件入っている。同じ export_id でもう一度 DELETE を送ると 404） |
+| 32 | 作成済みの行の［ダウンロード］を押す | 保存が始まり、状態がすぐ「ダウンロード済み」に変わる。［ダウンロード］と［削除］は出たまま。［最新の状態にする］で取り直しても「ダウンロード済み」のまま | OK（押した直後、一覧を取り直す前に「ダウンロード済み」に変わった。［最新の状態にする］のあとも同じ。［ダウンロード］［削除］は出たまま） |
+| 33 | 32 の行をもう一度ダウンロードする | 取れる。`csv_export_jobs_dev` の `downloaded_at` は 1 回目の時刻のまま | OK（2 回目も URL が出た。一覧の `downloaded_at` は 1 回目の時刻のまま） |
+| 34 | 作成済みの行の［削除］→［キャンセル］ | 確認に「この CSV を削除します。削除すると元に戻せません。」が出て、［キャンセル］では消えない | OK（確認の文言が出て、［キャンセル］では DELETE を送らず、行も残った） |
+| 35 | 作成済みの行の［削除］→［削除する］ | 一覧から外れ、「CSVを削除しました。」が出る。S3 の `exports/{account}/{product}/{export_id}/` が空になる。記録は残り、`status` が `deleted`・`deleted_at` があり・`s3_key` が無い。`[CSV_EXPORT] deleted` と監査ログが export_id で残る。消した export_id でダウンロード URL を求めると 404 | OK（200・「CSVを削除しました。」・行が 11→10。一覧の API にも出ない。記録は `status`=`deleted`・`deleted_at` あり・`s3_key` なし、S3 の置き場所は 0 件。`[CSV_EXPORT] deleted` と監査ログが export_id で残った。消したあとのダウンロード URL は 404） |
+| 36 | 作成を待っている行 | ［削除］が出ない。API に直接 DELETE を送ると 409 | OK（作成中の行に［削除］は 0 個。API に直接送ると 409・`CSV_EXPORT_IN_PROGRESS`） |
+| 37 | 他人の export_id・ほかのプロダクトで DELETE を送る | 404（他人）・403（権限の無いプロダクト）。何も消えない | OK（無い export_id は 404、権限の無いプロダクトは 403。他人の export_id は、ダウンロードと同じく本人の ID で引くので見つからない。単体テストと、前の #9 の確認で見ている） |
+| 38 | 権限 | `lambda-api-default` の `s3:DeleteObject`（`exports/`）が、IAM のシミュレーターでバケットポリシーにより拒否される。作成用の Lambda の後片付け（`athena-results/` の削除）は今までどおり動く | OK（IAM のシミュレーターに dev のバケットポリシーを当てて、`exports/` の DeleteObject は `lambda-api-default`・作成用の Lambda のロールとも explicitDeny、削除のロールは allowed。`athena-results/` の DeleteObject は作成用の Lambda のロールが allowed、`lambda-api-default` は explicitDeny。確認の間の作成で、後片付けの失敗のログは 0 件・`athena-results/` は空） |
+| 39 | 削除済みの依頼の数え方 | `csv_export_jobs_dev` をその user_id で読み、今日の記録の件数に削除済みが入っている（件数だけで見る）。もう一度同じ export_id で DELETE を送ると 404 | OK（その人の今日の記録 13 件のうち、削除済みが 1 件入っている。同じ export_id でもう一度 DELETE を送ると 404） |
 
 ## 確認のメモ
 

@@ -1,6 +1,6 @@
 # ONBS-2477 セキュリティ通知の対応マニュアル（Slack canvas）に足す文案
 
-#manage-api-security-alert-prod の canvas「セキュリティ通知の対応マニュアル」に、CSV の依頼数の通知の節を足すための文案。2026-12-08 に空さんが了承した。1 日の上限 50 回は 2026-12-08 に空さんが了承した。canvas へは本番リリースのときに反映する。
+#manage-api-security-alert-prod の canvas「セキュリティ通知の対応マニュアル」に、CSV の依頼数の通知の節を足すための文案。2026-12-08 に空さんが了承した。2026-12-09 に、削除の機能を足したのに合わせて、2-8 の調べ方の 2 と対応の 3 を直した（S3 の CSV を人が消せなくなったため、記録を消して取れなくする手順にした）。1 日の上限 50 回は 2026-12-08 に空さんが了承した。canvas へは本番リリースのときに反映する。
 
 ## 1. 「1-2. 通知の一覧」の「アプリのログから数える通知」の末尾に足す
 
@@ -18,7 +18,7 @@
     1. 誰が、どのプロダクトの CSV を、何件頼んだか（`/aws/lambda/mngV1ReportCsvExports-prod`）
         filter message = "[AUDIT][REQUEST]"
         | stats count(*) by user_id, body.product_id, body.type
-    2. そのうち何件をダウンロードしたか（`/aws/lambda/mngV1ReportCsvExportsDownloadUrl-prod`）。ダウンロードしていなければ、まだ持ち出されていない。
+    2. そのうち何件をダウンロードしたか（`/aws/lambda/mngV1ReportCsvExportsDownloadUrl-prod`）。ダウンロードしていなければ、まだ持ち出されていない。DynamoDB `csv_export_jobs_prod` の記録の `downloaded_at`（URL を初めて出した時刻）でも見られる。利用者が自分で消した CSV は `/aws/lambda/mngV1ReportCsvExportsExportId-prod` の `[CSV_EXPORT] deleted` に残る。
         filter message = "[AUDIT][REQUEST]" and user_id = "<1 で見た user_id>"
         | stats count(*) by body.product_id
     3. どの利用者か（DB）。システム管理者か、二要素認証を使っているか。名前は管理画面で確かめる。
@@ -35,7 +35,7 @@
     * 乗っ取りとして扱うときは、次の順に進める。
         1. その利用者のトークンをすぐに消す（1-3 の「ログイン状態を手で切る」）。
         2. その利用者のパスワードを使えなくする（1-3 の「パスワードを使えなくする」）。
-        3. まだダウンロードされていない CSV は、S3 から消して取れなくする。DynamoDB `csv_export_jobs_prod` をその user_id で引き、`s3_key` のある記録の `exports/{account_id}/{product_id}/{export_id}/` を `aws s3 rm --recursive` で消す。取られたかどうかは CloudTrail `onboarding-csv-download-prod` の `GetObject` で見る（まだ試していない）。
+        3. CSV を取れなくする。DynamoDB `csv_export_jobs_prod` をその user_id で引き、記録を `aws dynamodb delete-item` で消す。記録が無ければダウンロードの API は取れないと返し、S3 のファイルは人もほかのロールも読めないので、取る手段がなくなる。ファイルは 7 日で自動で消える（S3 の CSV は削除の API のロールしか消せないので、`aws s3 rm` は使えない）。取られたかどうかは CloudTrail `onboarding-csv-download-prod` の `GetObject` で見る（まだ試していない）。
         4. ダウンロードされた CSV について、どのプロダクトの・どの期間の・何件かを 2 の監査ログで洗い出す。個人情報が持ち出された可能性があるので、#不正アクセス関連 に報告する。
         5. そのうえで本人に連絡する。
     * トークンを消す・パスワードを使えなくする・CSV を消す・本人に連絡するのは、実行の前に空・文へ知らせて判断してもらう。

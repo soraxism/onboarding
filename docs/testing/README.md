@@ -33,6 +33,7 @@ node docs/testing/scripts/check-access.mjs
 | `scripts/lib/manage.mjs` | プロダクト定義・ブラウザ起動・ログイン・プロダクト切替・エディタ起動 | 追跡 |
 | `scripts/lib/extensions.mjs` | 拡張機能の読み込み・service worker の取得・宛先 ID の差し替え | 追跡 |
 | `scripts/check-access.mjs` | 疎通確認（管理画面・デモサイト） | 追跡 |
+| `scripts/login-dev-manage.mjs` | chrome-agent で dev の管理画面に一般ユーザーでログインする（人に頼まない。止まったら dev の DB を確かめる） | 追跡 |
 | `scripts/check-extensions.mjs` | 疎通確認（拡張機能） | 追跡 |
 | `artifacts/` | スクリーンショット等の実行成果物 | **追跡外** |
 

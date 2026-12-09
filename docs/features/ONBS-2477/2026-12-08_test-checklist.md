@@ -124,6 +124,7 @@ manage-api・manage-web を dev へ出したあとに、248 の CSV 出力で見
 | 41 | メールの送信の権限を support@onboarding-app.io とそのドメインの ID に絞ったあと、248 で CSV を 1 件依頼する | 作成済みになり、作成用の Lambda のログに送信の失敗が無く、完了のメールが届く（SES の送信の成功を件数で見る） | OK（2026-12-09 20:24、develop `1cc845bf`。依頼から約 10 秒で作成済み。作成用の Lambda のログは送信 1 件・SES の応答 200・ERROR 0 件。受信箱は見ていない。宛先が手元の受信箱と違うため） |
 | 42 | 作成用の Lambda のロールで、別のドメインの SES の ID（`pulse.onboarding-app.io`）への `ses:SendEmail` を IAM のシミュレーターで見る | `implicitDeny`。`support@onboarding-app.io`・`onboarding-app.io` は `allowed` | OK（`onboarding-csv-export-worker-dev` で、`support@onboarding-app.io`・`onboarding-app.io` は allowed、`pulse.onboarding-app.io` は implicitDeny） |
 | 43 | 依頼の API に本文を JSON の配列で送る | 400（500 にならない） | OK（本文 `[248]` で 400） |
+| 44 | 再レビューの直し（空の本文も 400）のあと、依頼の API に本文 `null`・`[]` を送り、248 で CSV を 1 件依頼する | `null`・`[]` とも 400。依頼は作成済みになり、完了のメールの送信を SES が受け付ける | |
 
 ## 確認のメモ
 

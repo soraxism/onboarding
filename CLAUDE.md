@@ -658,6 +658,16 @@ gh run list --branch develop --limit 3
 - 作るものは `[自動検証] {チケット番号}_{YYYYMMDD}_{用途}` の名前にし、確認が終わったら消す
 - エンドユーザー側の変更は、新旧両方のデモサイトで確かめる
 - スクリプトは `docs/testing/scripts/lib` を使う
+- **操作の前に、dev の DB が起動しているかを確かめる**（`aws rds describe-db-clusters --db-cluster-identifier onboarding-dev-cluster-2`）。
+  dev の DB は時間帯で止まる。止まっていると、管理画面のログインのボタンが読み込み中のまま進まない。止まっていたら起動してから始める
+- **dev の管理画面へのログインは、人に頼まずに `node docs/testing/scripts/login-dev-manage.mjs` で行う。** chrome-agent を起動してから流す。
+  `credentials.local.md` の一般ユーザー（二要素認証なし）でログインする。確認の途中でログインが切れたら、これを流し直して続ける
+  - 人に頼むのは、システム管理者でないと確かめられない項目の、二要素認証のコードだけ。ID とパスワードはエージェントが入れる
+  - ログインが進まないときは、人に頼む前に DB の状態を確かめる
+
+**なぜ DB とログインの 2 つを置くか**: 2026-12-09、ONBS-2477 の dev の確認で、ログインが切れるたびにシステム管理者のログインを空さんに頼み、
+作業が何度も止まった。一般ユーザーで自動でログインできたのに使っていなかった。dev の DB が止まっていたのに確かめず、
+報告に「起動したまま」と書き続け、ログインが進まない原因の切り分けにも時間を使った。
 
 **本番（リリース後の最終確認）も同じ手順で行う。** 本番を使うのはリリース後の最終確認だけで、
 検証用プロダクトは 391 / 392、デモサイトは `?env=prod` を付けたもの。作成・編集・削除は検証用に作ったものに限り、
@@ -730,6 +740,7 @@ chrome-agent stop          # 停止
 
 1. `chrome-agent start` で起動する
 2. **そのサイトに初めて入るときは、人にログインしてもらう。** エージェントはパスワードを入力しない。ログインはプロファイルに残るので、次からは不要
+   - **dev の管理画面はこの例外。** `docs/testing/scripts/login-dev-manage.mjs` で一般ユーザーとして自動でログインする（「dev 環境へのデプロイ」の「5. 動作確認を始める前に」）
    - **テスト環境（dev の管理画面・デモサイト）の BASIC 認証で止まったら、人に頼まず [docs/testing/README.md](docs/testing/README.md) を読んで通す。**
      `docs/testing/scripts/lib` の `loadCredentials` で `credentials.local.md` から読み、`applyBasicAuthByHost` でリクエストに付ける。
      値はスクリプトの中で使うだけにし、会話・ログ・ファイルに出さない
@@ -791,7 +802,7 @@ mysql --defaults-extra-file=$HOME/.onbs-dev-readonly.cnf -e "SET SESSION max_exe
 pkill -f "13307:.*onb-gw-dev"
 ```
 
-- dev の DB は時間帯で止まっている。止まっていたら起動してよい（`aws rds start-db-cluster`）。停止は空さんの指示があるときだけ行い、使い終えても止めずに、起動したままであることを報告に添える
+- dev の DB は時間帯で止まっている。止まっていたら起動してよい（`aws rds start-db-cluster`）。停止は空さんの指示があるときだけ行い、使い終えても止めずに、起動したままであることを報告に添える。**「起動したまま」と書く前に、そのときの状態を確かめる**（時間帯で止まるので、前に起動したことは根拠にならない）
 - dev の `onb-gw-dev` には mysql のクライアントが無い。手元のクライアントで転送先につなぐ
 - `ssh onb-dev`（デモサイトのサーバー）は本番側の VPC にあり、どちらの DB にも届かない
 

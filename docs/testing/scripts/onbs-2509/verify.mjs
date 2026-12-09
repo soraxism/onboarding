@@ -34,7 +34,8 @@ const subUrl = new URL(TOP)
 subUrl.pathname += 'sub_page/'
 const SUB = subUrl.toString()
 // 配信されたデータから選ぶ（dev と本番でゴール ID が違うため）
-let POPUP_GOAL = null // 2 ステップ以上のポップアップ
+// --popup=<goal id> で指定できる（本番で作った確認用ポップアップを使うとき）
+let POPUP_GOAL = process.argv.find((a) => a.startsWith('--popup='))?.slice('--popup='.length) ?? null // 2 ステップ以上のポップアップ
 let TOUR_B_GOAL = null // ツアー B 役のゴール（TOUR）
 const TOUR_B_ID = 'onbs2509-tour-b'
 const SYNTHETIC_POPUP_ID = 'onbs2509popup0000000000000000000'
@@ -54,6 +55,7 @@ await context.route(/log\.gif/, (route) => {
 })
 
 const engineHits = []
+const popupDelivered = []
 const engineRequests = []
 context.on('request', (req) => {
   if (/onboarding-init/.test(req.url()) && !/v2api/.test(req.url())) engineRequests.push(req.url().split('?')[0])
@@ -79,7 +81,7 @@ await context.route(`**/${hostPrefix}v2api.onboarding-app.io/onboarding-init*`, 
   const goals = rd?.steps?.goals ?? []
   // 2 ステップ以上のポップアップが公開されていないとき（本番の 392）は、TOUR のゴールを複製した
   // 確認用のポップアップをこの応答にだけ差し込む。プロダクトのデータは変えない
-  if (!goals.some((g) => g.type === 'POPUP' && (g.steps?.length ?? 0) >= 2)) {
+  if (!POPUP_GOAL && !goals.some((g) => g.type === 'POPUP' && (g.steps?.length ?? 0) >= 2)) {
     const base = goals.find((g) => g.type === 'TOUR' && (g.steps?.length ?? 0) >= 2)
     if (base) {
       const clone = JSON.parse(JSON.stringify(base))
@@ -92,6 +94,7 @@ await context.route(`**/${hostPrefix}v2api.onboarding-app.io/onboarding-init*`, 
   POPUP_GOAL ??= goals.find((g) => g.type === 'POPUP' && (g.steps?.length ?? 0) >= 2)?.id ?? null
   TOUR_B_GOAL ??= goals.find((g) => g.type === 'TOUR' && (g.steps?.length ?? 0) >= 1)?.id ?? null
   const popup = rd?.steps?.goals?.find((g) => g.id === POPUP_GOAL)
+  popupDelivered.push({ page: from.includes('/sub_page/') ? 'sub' : 'top', delivered: !!popup })
   if (popup?.steps?.[1]) popup.steps[1].loc = SUB
   if (from.includes('/sub_page/') && rd?.opt) rd.opt.tourID = TOUR_B_ID
   return route.fulfill({ response: res, json })
@@ -165,6 +168,7 @@ result.end = await state()
 await shoot(page, dir, '04_end')
 
 result.engineHits = engineHits.length
+result.popupDelivered = popupDelivered
 result.engineRequests = [...new Set(engineRequests)]
 console.log(JSON.stringify(result, null, 1))
 fs.writeFileSync(`${dir}/result.json`, JSON.stringify(result, null, 1))

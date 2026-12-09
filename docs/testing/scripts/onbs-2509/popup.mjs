@@ -30,6 +30,8 @@ const ENV = getEnv(arg('env') ?? 'dev')
 const product = ENV.products[arg('product') ?? 'next']
 const action = arg('action')
 const tourIdArg = arg('tour') ? Number(arg('tour')) : null
+// --type=TOUR で確認用のツアー（ツアー B 役のゴール用）を作る。既定はポップアップ
+const guideType = arg('type') === 'TOUR' ? 'TOUR' : 'POPUP'
 if (!['create', 'publish', 'delete'].includes(action)) throw new Error('--action=create|publish|delete が必要')
 if (action !== 'create' && !tourIdArg) throw new Error('--tour=<ID> が必要')
 
@@ -63,7 +65,7 @@ try {
   await page.waitForTimeout(3000)
 
   if (action === 'create') {
-    const name = buildTourName('ONBS-2509', '確認用ポップアップ')
+    const name = buildTourName('ONBS-2509', guideType === 'TOUR' ? '確認用ツアー' : '確認用ポップアップ')
     const created = await manageApi('POST', '/tours', {
       guide_title: name,
       device: 'PC',
@@ -71,7 +73,7 @@ try {
       memo: 'ONBS-2509 の本番確認用。確認後に削除する',
       product_id: product.productId,
       content_block_class_name: 'onb-content-block',
-      tour_type: 'POPUP',
+      tour_type: guideType,
     })
     console.log('作成:', created.status, created.text.slice(0, 200))
     const tourId = parse(created).id
@@ -113,7 +115,8 @@ try {
     const detail = parse(await manageApi('GET', `/tours/${tourIdArg}/details`))
     if (!isGeneratedTourName(detail.title ?? '') || !(detail.title ?? '').includes('ONBS-2509_')) throw new Error(`検証用の名前ではない: ${detail.title}`)
     // ポップアップの編集画面は /popups/{id}（ツアーの /tours/{id} とは別）
-    await page.goto(new URL(`/popups/${tourIdArg}`, c.manage.url).href, { waitUntil: 'domcontentloaded' })
+    const kindPath = detail.type === 'POPUP' || guideType === 'POPUP' ? 'popups' : 'tours'
+    await page.goto(new URL(`/${kindPath}/${tourIdArg}`, c.manage.url).href, { waitUntil: 'domcontentloaded' })
     await page.waitForLoadState('networkidle').catch(() => {})
     await page.locator('.publishBtn__base, .publishBtn__b').first().waitFor({ state: 'visible', timeout: 30000 })
     await page.waitForTimeout(1000)

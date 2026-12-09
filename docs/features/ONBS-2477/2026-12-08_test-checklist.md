@@ -110,6 +110,13 @@ manage-api・manage-web を dev へ出したあとに、248 の CSV 出力で見
 | 38 | 権限 | `lambda-api-default` の `s3:DeleteObject`（`exports/`）が、IAM のシミュレーターでバケットポリシーにより拒否される。作成用の Lambda の後片付け（`athena-results/` の削除）は今までどおり動く | OK（IAM のシミュレーターに dev のバケットポリシーを当てて、`exports/` の DeleteObject は `lambda-api-default`・作成用の Lambda のロールとも explicitDeny、削除のロールは allowed。`athena-results/` の DeleteObject は作成用の Lambda のロールが allowed、`lambda-api-default` は explicitDeny。確認の間の作成で、後片付けの失敗のログは 0 件・`athena-results/` は空） |
 | 39 | 削除済みの依頼の数え方 | `csv_export_jobs_dev` をその user_id で読み、今日の記録の件数に削除済みが入っている（件数だけで見る）。もう一度同じ export_id で DELETE を送ると 404 | OK（その人の今日の記録 13 件のうち、削除済みが 1 件入っている。同じ export_id でもう一度 DELETE を送ると 404） |
 
+
+### 見出しの ⓘ の注記（空さんの指示、2026-12-09）
+
+| # | 確認すること | 期待 | 結果 |
+| --- | --- | --- | --- |
+| 40 | CSV 出力（248）で「作成済みのCSV」の ⓘ にマウスを載せる | 「CSVは「作成を開始」をクリックしたユーザーに限りダウンロードできます。作成から7日後に削除されます。」が出る | OK（2026-12-09、develop `0449a09c5`。マウスを載せると吹き出しにこの文言がそのまま出た。読み上げの名前（aria-label）も同じ文言） |
+
 ## 確認のメモ
 
 - 2026-12-08 に、空さんのユーザー（システム管理者）で確かめた。画面の操作はエージェント用の Chrome で、API はログインした画面のトークンで呼んだ

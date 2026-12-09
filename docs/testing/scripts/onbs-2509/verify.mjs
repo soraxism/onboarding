@@ -24,11 +24,13 @@ setTimeout(() => {
 
 const enginePath = process.argv.find((a) => a.startsWith('--engine='))?.slice('--engine='.length)
 const envKey = process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev'
-const label = `${envKey}-${enginePath ? 'engine-override' : 'deployed'}`
+const label = `${envKey}-${process.argv.find((a) => a.startsWith('--product='))?.split('=')[1] ?? 'next'}-${enginePath ? 'engine-override' : 'deployed'}`
 const hostPrefix = envKey === 'prod' ? '' : 'dev-'
 
 const ENV = getEnv(envKey)
-const product = ENV.products.next // dev 248 / prod 392
+// --product=legacy で旧版（dev 247 / 本番 391）。既定は新 TS（dev 248 / 本番 392）
+const productKey = process.argv.find((a) => a.startsWith('--product='))?.split('=')[1] ?? 'next'
+const product = ENV.products[productKey]
 const TOP = product.demoUrl
 const subUrl = new URL(TOP)
 subUrl.pathname += 'sub_page/'
@@ -102,7 +104,8 @@ await context.route(`**/${hostPrefix}v2api.onboarding-app.io/onboarding-init*`, 
 
 const page = await context.newPage()
 const waitEngine = () =>
-  page.waitForFunction(() => window.STANDSUnit?.isOnboardingJsLoaded && typeof window.STANDSMotion?.changeGoal === 'function', null, { timeout: 30000 })
+  // 旧版には isOnboardingJsLoaded が無いので、データと changeGoal が揃ったかで待つ
+  page.waitForFunction(() => window.STANDSUnit?.opt?.tourID && window.STANDSUnit?.steps?.goals && typeof window.STANDSMotion?.changeGoal === 'function', null, { timeout: 30000 })
 const state = () =>
   page.evaluate((tourB) => ({
     url: location.pathname,

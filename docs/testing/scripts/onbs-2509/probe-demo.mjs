@@ -11,7 +11,7 @@ import { getEnv, launchBrowser, shoot } from '../lib/manage.mjs'
 setTimeout(() => process.exit(2), 120000)
 
 const ENV = getEnv(process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev')
-const product = ENV.products.next
+const product = ENV.products[process.argv.find((a) => a.startsWith('--product='))?.split('=')[1] ?? 'next']
 const c = loadCredentials(ENV.key)
 const dir = prepareArtifactDir('onbs-2509-probe')
 const { browser, context } = await launchBrowser({ credentials: c.demo, headless: true })

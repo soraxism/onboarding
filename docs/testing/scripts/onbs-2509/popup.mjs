@@ -4,7 +4,7 @@
  * 管理画面のログインは人が chrome-agent で済ませておく（WAF の Bot Control が headless のログインを止めるため）。
  * このスクリプトは chrome-agent（127.0.0.1:9223）につなぎ、ログイン済みの画面から管理 API・editor API を呼ぶ。
  *
- *   node docs/testing/scripts/onbs-2509/popup.mjs --env=prod --action=create          # 作成して 2 ステップにする
+ *   node docs/testing/scripts/onbs-2509/popup.mjs --env=prod --action=create          # 作成して 2 ステップにする（--product=legacy で旧版）
  *   node docs/testing/scripts/onbs-2509/popup.mjs --env=prod --action=publish --tour=<ID>
  *   node docs/testing/scripts/onbs-2509/popup.mjs --env=prod --action=delete --tour=<ID>  # アーカイブして削除
  *
@@ -25,7 +25,8 @@ setTimeout(() => {
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const ENV = getEnv(arg('env') ?? 'dev')
-const product = ENV.products.next
+// --product=legacy で旧版（dev 247 / 本番 391）。既定は新 TS（dev 248 / 本番 392）
+const product = ENV.products[arg('product') ?? 'next']
 const action = arg('action')
 const tourIdArg = arg('tour') ? Number(arg('tour')) : null
 if (!['create', 'publish', 'delete'].includes(action)) throw new Error('--action=create|publish|delete が必要')

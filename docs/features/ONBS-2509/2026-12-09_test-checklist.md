@@ -84,6 +84,26 @@ P2 について: 392 には 2 ステップ以上の公開中のポップアッ�
 
 **本番でも、実物のポップアップで修正前は不具合が出て、修正後は直っていることを確かめた。** 上の P2（複製のポップアップ）が判定できなかったのは、複製では前提が作れなかったためで、実物では前提どおりになった。
 
+## 旧版（247・`onboarding-init.js`）でも起きるか（空さんの依頼で追加）
+
+旧版は今回直していない。コードは新版と同じ作りで、書く側（`src/js/stands.onbd_base.js` の `onb_goal_` + `$.iGuider.opt.tourID`）と
+読む側（`src/js/stands.onbd.js` の `getGoalData()` の `onb_goal_` + `STANDSUnit.opt['tourID']`）でツアーが違い、
+loc 遷移の復帰（`stands.onbd_base.js` の `iGuider_go` の分岐）はページのツアーの値を合わせていない。
+
+247 に公開中のポップアップが無いため、確認用ポップアップ（1512・ゴール 1ea2bbb1ac25ef998585c9b3d0ccb695・2 ステップ）を作って公開し（公開は空さんが chrome-agent の画面で実施）、
+dev と同じシナリオを旧版の配信（dev の S3 の `onboarding-init.js`）で流した。`node docs/testing/scripts/onbs-2509/verify.mjs --product=legacy --popup=<ゴールID>`
+
+| 項目 | 結果 |
+|---|---|
+| ポップアップがトップと sub_page の両方に配信される | 配信された |
+| sub_page での表示ログ | **ty=step・gid=3ad10d84…（ツアー B 役のゴール）・total_steps=3**。新版の修正前と同じ不具合が起きる |
+| sub_page での `STANDSUnit.opt.goal`・`onb_goal_{ツアー B 役}` | 3ad10d84…（B のゴールのまま） |
+| 確認後の削除 | 1512 をアーカイブして削除した |
+
+成果物: `docs/testing/artifacts/20261209090510_onbs-2509-verify-dev-legacy-deployed/`
+
+**旧版にも同じ不具合がある。** 旧版を使うプロダクトで同じ作り（別のツアーのページへ loc で移るポップアップ）をしていると起きる。
+
 ## 対象外
 
 - 旧版（247・`onboarding-init.js`）は今回直していない。同じ不具合が残っている見込み（コードレビュー AR-S005）

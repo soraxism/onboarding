@@ -1,6 +1,6 @@
 # ONBS-2477 セキュリティ通知の対応マニュアル（Slack canvas）に足す文案
 
-#manage-api-security-alert-prod の canvas「セキュリティ通知の対応マニュアル」に、CSV の依頼数の通知の節を足すための文案。2026-12-08 に空さんが了承した。2026-12-09 に、削除の機能を足したのに合わせて、2-8 の調べ方の 2 と対応の 3 を直した（S3 の CSV を人が消せなくなったため、記録を消して取れなくする手順にした）。1 日の上限 50 回は 2026-12-08 に空さんが了承した。canvas へは本番リリースのときに反映する。
+#manage-api-security-alert-prod の canvas「セキュリティ通知の対応マニュアル」に、CSV の依頼数の通知の節を足すための文案。2026-12-08 に空さんが了承した。2026-12-09 に、削除の機能を足したのに合わせて、2-8 の調べ方の 2 と対応の 3 を直した（S3 の CSV を人が消せなくなったため、記録に削除済みの印を付けて取れなくする手順にした。空さん了承）。1 日の上限 50 回は 2026-12-08 に空さんが了承した。canvas へは本番リリースのときに反映する。
 
 ## 1. 「1-2. 通知の一覧」の「アプリのログから数える通知」の末尾に足す
 
@@ -35,7 +35,20 @@
     * 乗っ取りとして扱うときは、次の順に進める。
         1. その利用者のトークンをすぐに消す（1-3 の「ログイン状態を手で切る」）。
         2. その利用者のパスワードを使えなくする（1-3 の「パスワードを使えなくする」）。
-        3. CSV を取れなくする。DynamoDB `csv_export_jobs_prod` をその user_id で引き、記録を `aws dynamodb delete-item` で消す。記録が無ければダウンロードの API は取れないと返し、S3 のファイルは人もほかのロールも読めないので、取る手段がなくなる。ファイルは 7 日で自動で消える（S3 の CSV は削除の API のロールしか消せないので、`aws s3 rm` は使えない）。取られたかどうかは CloudTrail `onboarding-csv-download-prod` の `GetObject` で見る（まだ試していない）。
+        3. まだダウンロードされていない CSV を取れなくする。DynamoDB `csv_export_jobs_prod` をその user_id で引き、`downloaded_at` の無い記録に、削除済みの印（API が付けるのと同じ形）を付ける。印が付くとダウンロードの API は取れないと返し（404）、S3 のファイルは専用のロールしか読めないので、取る手段がなくなる。ファイルは 7 日で自動で消える。S3 の CSV は人が消せない（`aws s3 rm` は拒否される）。取られたかどうかは CloudTrail `onboarding-csv-download-prod` の `GetObject` で見る（まだ試していない）。
+            # その利用者の記録を一覧する（<user_id> を置き換える）
+            aws dynamodb query --region ap-northeast-1 --table-name csv_export_jobs_prod \
+              --key-condition-expression 'user_id = :u' \
+              --expression-attribute-values '{":u":{"S":"<user_id>"}}' \
+              --projection-expression 'export_id, product_id, #s, requested_at, downloaded_at' \
+              --expression-attribute-names '{"#s":"status"}'
+            # downloaded_at の無い記録 1 件ずつに印を付ける（<user_id>・<export_id>・<いまの日本時間。例 2026-12-09T18:00:00+09:00> を置き換える）
+            aws dynamodb update-item --region ap-northeast-1 --table-name csv_export_jobs_prod \
+              --key '{"user_id":{"S":"<user_id>"},"export_id":{"S":"<export_id>"}}' \
+              --update-expression 'SET #s = :deleted, deleted_at = :now REMOVE s3_key' \
+              --condition-expression 'attribute_exists(export_id)' \
+              --expression-attribute-names '{"#s":"status"}' \
+              --expression-attribute-values '{":deleted":{"S":"deleted"},":now":{"S":"<いまの日本時間>"}}'
         4. ダウンロードされた CSV について、どのプロダクトの・どの期間の・何件かを 2 の監査ログで洗い出す。個人情報が持ち出された可能性があるので、#不正アクセス関連 に報告する。
         5. そのうえで本人に連絡する。
     * トークンを消す・パスワードを使えなくする・CSV を消す・本人に連絡するのは、実行の前に空・文へ知らせて判断してもらう。

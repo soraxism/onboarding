@@ -10,9 +10,10 @@
  *
  * 名前は「[自動検証] ONBS-2509_YYYYMMDD_確認用ポップアップ」。delete は、この名前のものしか消さない。
  *
- * 注意: 自動表示条件の無いポップアップは、公開のときに「自動表示条件が設定されていません」の確認が出る。
- * 2026-12-09 の本番では、この確認の OK をスクリプトから押して進められなかった（押しても閉じない）。
- * publish が止まったら、chrome-agent の画面で人に公開してもらう。止まったまま閉じると「公開設定中」のロックが残ることがある。
+ * 注意: 自動表示条件の無いポップアップは、公開のときに「自動表示条件が設定されていません」の確認が出て、
+ * OK のあとにもう 1 つ確認が続く。publish は、画面でいちばん手前の「OK」の位置をマウスで押すのを繰り返す
+ * （Playwright のロケーターでは押せなかった。2026-12-09）。止まったら chrome-agent の画面で人に公開してもらう。
+ * 止まったまま閉じると「公開設定中」のロックが残ることがある。
  * chrome-agent は全セッションで共有なので、起動中なら使う前にほかのセッションが使っていないかを確かめる。
  */
 import { loadCredentials, loadPlaywright, prepareArtifactDir } from '../lib/env.mjs'
@@ -121,15 +122,38 @@ try {
     await page.locator('.publishBtn__base, .publishBtn__b').first().click()
     const modal = page.locator('.c-modal', { has: page.getByText('公開設定', { exact: true }) })
     await modal.getByRole('button', { name: /^(再)?公開する$/ }).first().click()
-    // ポップアップは自動表示条件が無いと「自動表示条件が設定されていません」の確認が出る。
-    // 確認では changeGoal で起動するので条件は要らない。OK で進める
-    // OK は button 要素ではないので、確認ダイアログの中の文字で引く
-    const ok = page
-      .locator('div', { has: page.getByText('自動表示条件が設定されていません', { exact: true }) })
-      .getByText('OK', { exact: true })
-      .last()
-    if (await ok.waitFor({ state: 'visible', timeout: 20000 }).then(() => true).catch(() => false)) {
-      await ok.click()
+    // ポップアップは自動表示条件が無いと「自動表示条件が設定されていません」の確認が出て、OK のあとにも確認が続く。
+    // 確認では changeGoal で起動するので条件は要らない。出てくる OK を順に押す。
+    // OK は Playwright のロケーターで引くと押せないことがあった（2026-12-09）ので、
+    // 画面上でいちばん手前にある「OK」の位置を求めて、マウスで押す
+    const findTopmostOk = () =>
+      page.evaluate(() => {
+        const hits = []
+        const walk = (root) => {
+          for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) walk(el.shadowRoot)
+            if ((el.textContent ?? '').trim() !== 'OK') continue
+            if ([...el.children].some((ch) => (ch.textContent ?? '').trim() === 'OK')) continue
+            const r = el.getBoundingClientRect()
+            if (r.width === 0 || r.height === 0) continue
+            const x = r.left + r.width / 2
+            const y = r.top + r.height / 2
+            const top = document.elementFromPoint(x, y)
+            if (top && (top === el || el.contains(top) || top.contains(el))) hits.push({ x, y, tag: el.tagName })
+          }
+        }
+        walk(document)
+        return hits[hits.length - 1] ?? null
+      })
+    const settingsVisible = () => page.getByText('公開設定', { exact: true }).first().isVisible().catch(() => false)
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(2500)
+      if (!(await settingsVisible())) break
+      const ok = await findTopmostOk()
+      console.log(`確認 ${i + 1}:`, ok ? `OK（${ok.tag}）を押す` : 'OK が見つからない')
+      await shoot(page, dir, `02_confirm-${i + 1}`)
+      if (!ok) continue
+      await page.mouse.click(ok.x, ok.y)
     }
     await page.getByText('公開設定', { exact: true }).first().waitFor({ state: 'hidden', timeout: 120000 })
     await shoot(page, dir, '02_published')

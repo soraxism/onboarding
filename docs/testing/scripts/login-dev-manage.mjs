@@ -23,6 +23,15 @@ await applyBasicAuthByHost(context, cred)
 const page = context.pages().find((p) => p.url().includes('dev-manage')) || (await context.newPage())
 let code = 0
 try {
+  // ログインが残っていれば、ログイン画面はダッシュボードへ移る。そのときは入れ直さない
+  await page.goto(new URL('/dashboard', cred.manage.url).href, { waitUntil: 'domcontentloaded' })
+  await page.waitForLoadState('networkidle').catch(() => {})
+  if (!page.url().includes('/login')) {
+    console.log('already_logged_in path=', new URL(page.url()).pathname)
+    await context.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {})
+    await browser.close()
+    process.exit(0)
+  }
   await loginToManage(page, cred.manage)
   await page.waitForTimeout(3000)
   console.log('logged_in=', isLoggedIn(page), 'path=', new URL(page.url()).pathname)

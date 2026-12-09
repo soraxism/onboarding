@@ -9,6 +9,9 @@
  * 使い方:
  *   node docs/testing/scripts/onbs-2509/verify.mjs                 # dev の S3 の配信 JS（修正後）
  *   node docs/testing/scripts/onbs-2509/verify.mjs --engine=<path> # 指定のファイルを dev-api の応答に差し込む（修正前の陽性対照）
+ *   node docs/testing/scripts/onbs-2509/verify.mjs --env=prod      # 本番の検証用プロダクト 392（リリース後の最終確認）
+ *
+ * ポップアップ（2 ステップ以上）とツアー B 役のゴール（TOUR）は、配信されたデータから先頭のものを選ぶ。
  */
 import fs from 'fs'
 import { loadCredentials, prepareArtifactDir } from '../lib/env.mjs'
@@ -20,17 +23,23 @@ setTimeout(() => {
 }, 180000)
 
 const enginePath = process.argv.find((a) => a.startsWith('--engine='))?.slice('--engine='.length)
-const label = enginePath ? 'engine-override' : 'dev-s3'
+const envKey = process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'dev'
+const label = `${envKey}-${enginePath ? 'engine-override' : 'deployed'}`
+const hostPrefix = envKey === 'prod' ? '' : 'dev-'
 
-const ENV = getEnv('dev')
-const product = ENV.products.next // 248
+const ENV = getEnv(envKey)
+const product = ENV.products.next // dev 248 / prod 392
 const TOP = product.demoUrl
-const SUB = 'https://dev.onboarding.co.jp/demo/onb-web-refactor/sub_page/?type=new'
-const POPUP_GOAL = '2243aed68edc6e15b7c08c7f22b717d9' // 既存のポップアップ「空テスト」（2 ステップ）
-const TOUR_B_GOAL = 'ff75ead2158ad85a6429383b292ce9e5' // 既存の TOUR「ゴールタイトル」
+const subUrl = new URL(TOP)
+subUrl.pathname += 'sub_page/'
+const SUB = subUrl.toString()
+// 配信されたデータから選ぶ（dev と本番でゴール ID が違うため）
+let POPUP_GOAL = null // 2 ステップ以上のポップアップ
+let TOUR_B_GOAL = null // ツアー B 役のゴール（TOUR）
 const TOUR_B_ID = 'onbs2509-tour-b'
+const SYNTHETIC_POPUP_ID = 'onbs2509popup0000000000000000000'
 
-const c = loadCredentials('dev')
+const c = loadCredentials(envKey)
 const dir = prepareArtifactDir(`onbs-2509-verify-${label}`)
 console.log('成果物:', dir)
 const { browser, context } = await launchBrowser({ credentials: c.demo, headless: true })
@@ -44,16 +53,22 @@ await context.route(/log\.gif/, (route) => {
   return route.abort()
 })
 
+const engineHits = []
+const engineRequests = []
+context.on('request', (req) => {
+  if (/onboarding-init/.test(req.url()) && !/v2api/.test(req.url())) engineRequests.push(req.url().split('?')[0])
+})
 // 修正前の陽性対照: dev-api が返すエンジン本体を差し替える
 if (enginePath) {
   const body = fs.readFileSync(enginePath, 'utf-8')
-  await context.route('**/dev-api.onboarding-app.io/v1/onboarding-init*', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body }),
-  )
+  await context.route(`**/${hostPrefix}api.onboarding-app.io/v1/onboarding-init*`, (route) => {
+    engineHits.push(route.request().url().split('?')[0])
+    return route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body })
+  })
 }
 
 // ガイドのデータを書き換えて、ページごとに別のツアーが配信される状況を作る
-await context.route('**/dev-v2api.onboarding-app.io/onboarding-init*', async (route) => {
+await context.route(`**/${hostPrefix}v2api.onboarding-app.io/onboarding-init*`, async (route) => {
   const res = await route.fetch()
   const json = await res.json()
   let from = ''
@@ -61,6 +76,21 @@ await context.route('**/dev-v2api.onboarding-app.io/onboarding-init*', async (ro
     from = route.request().frame()?.url() ?? ''
   } catch {}
   const rd = json.res_data
+  const goals = rd?.steps?.goals ?? []
+  // 2 ステップ以上のポップアップが公開されていないとき（本番の 392）は、TOUR のゴールを複製した
+  // 確認用のポップアップをこの応答にだけ差し込む。プロダクトのデータは変えない
+  if (!goals.some((g) => g.type === 'POPUP' && (g.steps?.length ?? 0) >= 2)) {
+    const base = goals.find((g) => g.type === 'TOUR' && (g.steps?.length ?? 0) >= 2)
+    if (base) {
+      const clone = JSON.parse(JSON.stringify(base))
+      clone.id = SYNTHETIC_POPUP_ID
+      clone.type = 'POPUP'
+      clone.title = '[自動検証] ONBS-2509_20261209_確認用ポップアップ'
+      goals.push(clone)
+    }
+  }
+  POPUP_GOAL ??= goals.find((g) => g.type === 'POPUP' && (g.steps?.length ?? 0) >= 2)?.id ?? null
+  TOUR_B_GOAL ??= goals.find((g) => g.type === 'TOUR' && (g.steps?.length ?? 0) >= 1)?.id ?? null
   const popup = rd?.steps?.goals?.find((g) => g.id === POPUP_GOAL)
   if (popup?.steps?.[1]) popup.steps[1].loc = SUB
   if (from.includes('/sub_page/') && rd?.opt) rd.opt.tourID = TOUR_B_ID
@@ -86,11 +116,16 @@ const closeModal = async () => {
 }
 
 const result = { label }
+const requireGoals = () => {
+  if (!POPUP_GOAL || !TOUR_B_GOAL) throw new Error(`ゴールが見つからない: popup=${POPUP_GOAL} tour=${TOUR_B_GOAL}`)
+  result.goals = { popup: POPUP_GOAL, tourB: TOUR_B_GOAL }
+}
 
 // 1. sub_page（ツアー B 役）で TOUR ゴールを起動して閉じ、履歴を作る
 await page.goto(SUB, { waitUntil: 'domcontentloaded' })
 await waitEngine()
 await page.waitForTimeout(2000)
+requireGoals()
 await page.evaluate((g) => window.STANDSMotion.changeGoal(g), TOUR_B_GOAL)
 await page.waitForTimeout(3000)
 result.step1 = await state()
@@ -129,6 +164,8 @@ for (let i = 0; i < 3; i++) {
 result.end = await state()
 await shoot(page, dir, '04_end')
 
+result.engineHits = engineHits.length
+result.engineRequests = [...new Set(engineRequests)]
 console.log(JSON.stringify(result, null, 1))
 fs.writeFileSync(`${dir}/result.json`, JSON.stringify(result, null, 1))
 await page.close()

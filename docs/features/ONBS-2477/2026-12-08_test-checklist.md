@@ -117,6 +117,14 @@ manage-api・manage-web を dev へ出したあとに、248 の CSV 出力で見
 | --- | --- | --- | --- |
 | 40 | CSV 出力（248）で「作成済みのCSV」の ⓘ にマウスを載せる | 「CSVは「作成を開始」をクリックしたユーザーに限りダウンロードできます。作成から7日後に削除されます。」が出る | OK（2026-12-09、develop `0449a09c5`。マウスを載せると吹き出しにこの文言がそのまま出た。読み上げの名前（aria-label）も同じ文言） |
 
+### CodeRabbit の指摘の直し（2026-12-09、manage-api #980）
+
+| # | 確認すること | 期待 | 結果 |
+| --- | --- | --- | --- |
+| 41 | メールの送信の権限を support@onboarding-app.io とそのドメインの ID に絞ったあと、248 で CSV を 1 件依頼する | 作成済みになり、作成用の Lambda のログに送信の失敗が無く、完了のメールが届く（SES の送信の成功を件数で見る） | OK（2026-12-09 20:24、develop `1cc845bf`。依頼から約 10 秒で作成済み。作成用の Lambda のログは送信 1 件・SES の応答 200・ERROR 0 件。受信箱は見ていない。宛先が手元の受信箱と違うため） |
+| 42 | 作成用の Lambda のロールで、別のドメインの SES の ID（`pulse.onboarding-app.io`）への `ses:SendEmail` を IAM のシミュレーターで見る | `implicitDeny`。`support@onboarding-app.io`・`onboarding-app.io` は `allowed` | OK（`onboarding-csv-export-worker-dev` で、`support@onboarding-app.io`・`onboarding-app.io` は allowed、`pulse.onboarding-app.io` は implicitDeny） |
+| 43 | 依頼の API に本文を JSON の配列で送る | 400（500 にならない） | OK（本文 `[248]` で 400） |
+
 ## 確認のメモ
 
 - 2026-12-08 に、空さんのユーザー（システム管理者）で確かめた。画面の操作はエージェント用の Chrome で、API はログインした画面のトークンで呼んだ

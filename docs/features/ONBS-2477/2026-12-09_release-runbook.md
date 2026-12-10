@@ -32,16 +32,35 @@ Chromatic の枠を減らさないよう、manage-web の master へのマージ
 ## 1. manage-api
 
 1. #980 を release へ squash マージする
-2. main で同じデプロイの CI が回っていないことを確かめる
-3. #onboarding-general に告知する
-4. release → main の PR（`20261210 Release`）を作り、マージコミットでマージする
-5. 本番のデプロイが終わったら、できたものを確かめる
+2. ダウンロードの通知のルール `onboarding-csv-download-notify-prod` に、新しいバケットを 1 件足す（下の「ダウンロードの通知」）。バケットがまだなくても足してよい
+3. main で同じデプロイの CI が回っていないことを確かめる
+4. #onboarding-general に告知する
+5. release → main の PR（`20261210 Release`）を作り、マージコミットでマージする
+6. 本番のデプロイが終わったら、できたものを確かめる
    - バケット `prod-onboarding-csv-export`。公開アクセスの停止、暗号化、ライフサイクル（`exports/` 7 日・`athena-results/` 1 日）、バケットポリシーが入っている
    - テーブル `csv_export_jobs_prod`（TTL）
    - 関数 4 つ（`mngV1ReportCsvExports`・`mngV1ReportCsvExportsDownloadUrl`・`mngV1ReportCsvExportsExportId`・`mngV1ReportCsvExportWorker`）と失敗の送り先 `mngV1ReportCsvExportWorkerFailure`
    - アラーム `[PROD] 管理画面 CSV 作成の依頼数の上限`（通知先が manage-api-security-alert-prod）
    - 作成用の Lambda のロールで、SES の送信が `support@onboarding-app.io`・`onboarding-app.io` だけ allowed になる（IAM のシミュレーター）
-6. `gh release create 5.133.0 --target main` でタグとリリースノートを作る
+   - 証跡 `onboarding-csv-download-prod` の対象に `prod-onboarding-csv-export/exports/` が入っている
+7. `gh release create 5.133.0 --target main` でタグとリリースノートを作る
+
+### ダウンロードの通知
+
+#manage-api-csv-download-prod は、署名付き URL で CSV が取られるたびに通知する。仕組みは S3 の `GetObject` → 証跡 `onboarding-csv-download-prod` → EventBridge のルール `onboarding-csv-download-notify-prod` → SNS `manage-api-csv-download-prod` → Chatbot で、2026-12-10 に鈴木さんから手順をもらった。証跡は #980 の `serverless.yml` に入っているが、ルールは serverless の外にあり AWS CLI で直す。ルールを直さないと、新しい CSV 出力のダウンロードは通知されない。
+
+ルールの条件の `detail` → `$or` の最後に、次の 1 件を足す。`exports/` で絞るのは、同じバケットの `athena-results/` を通知しないため。
+
+```
+{"requestParameters": {"bucketName": ["prod-onboarding-csv-export"], "key": [{"prefix": "exports/"}]}}
+```
+
+1. `aws events describe-rule --name onboarding-csv-download-notify-prod --region ap-northeast-1 --query EventPattern --output text >| before-prod.json` で今の条件を控える
+2. 控えに上の 1 件を足した `event-pattern-prod.json` を作る
+3. `aws events put-rule --name onboarding-csv-download-notify-prod --event-pattern file://event-pattern-prod.json --state ENABLED --region ap-northeast-1`
+4. `aws events list-targets-by-rule --rule onboarding-csv-download-notify-prod --region ap-northeast-1` で、送信先が SNS `manage-api-csv-download-prod` の 1 件だけのままであることを確かめる
+
+古い場所（3 バケットの `aggregated-download-src/`）は、同期の API が残るあいだは通知を続けるので、ここでは外さない。外すのは ONBS-2511 で、証跡の 3 行とルールの 1 件を一緒に外す。
 
 2026-12-09 時点で、本番にバケットとテーブルはまだなく、名前は衝突しない。
 
@@ -72,6 +91,7 @@ Chromatic の枠を減らさないよう、manage-web の master へのマージ
 | 7 | 旧レポートメニュー（`/report`）の CSV | 同じく「作成を開始」と一覧が出る |
 | 8 | 392 で施策の公開設定を開く | 一般ユーザーでも「成果計測」の欄が出る。設定はしない（閉じる） |
 | 9 | ⓘ の注記 | 「CSVは「作成を開始」をクリックしたユーザーに限りダウンロードできます。作成から7日後に削除されます。」 |
+| 10 | 5 のダウンロードのあと、#manage-api-csv-download-prod | 数分で通知が届き、バケットが `prod-onboarding-csv-export`、キーが `exports/` で始まる |
 
 確認で作った CSV は、6 で消したもの以外も 7 日で消える。
 
@@ -88,7 +108,7 @@ Chromatic の枠を減らさないよう、manage-web の master へのマージ
 ## 出したあと
 
 - E2E のレビュー（`e2e-checklist-reviewer`）を、manage-web で起動したセッションで通す
-- 同期の API（`/v1/report`・`/v1/error-report`）と、使わなくなった画面のコードの片付けを、本番に出して 1 週間ほどで別のチケットで行う（設計の「同期の API は依頼制を出してから 1 週間ほどで消す」）
+- 同期の API（`/v1/report`・`/v1/error-report`）と、使わなくなった画面のコードの片付けを、本番に出して 1 週間ほどで ONBS-2511 で行う（設計の「同期の API は依頼制を出してから 1 週間ほどで消す」）。ダウンロードの通知の証跡とルールから `aggregated-download-src/` を外すのも、このときに行う
 - 旧レポートの導線をシステム管理者だけにする ONBS-2503 は、12/18 15:00 ごろに出す。#1299 より先に release へ入れない
 
 ## 実行記録

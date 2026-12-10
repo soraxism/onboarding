@@ -115,4 +115,27 @@ Chromatic の枠を減らさないよう、manage-web の master へのマージ
 
 | 時刻 | 内容 |
 |---|---|
-| | |
+| 11:08 | release に他の人の分がないことを確かめ、manage-api・manage-web を触っていそうなセッション（AIチャットの会話上限・LLM追加対応・汎用・コードレビュー）に連絡した |
+| 11:09 | manage-api #980 を release へ squash マージ。本番の通知のルール `onboarding-csv-download-notify-prod` に `prod-onboarding-csv-export` の `exports/` を足した（送信先は SNS の 1 件のまま） |
+| 11:10 | #onboarding-general に告知 |
+| 11:11 | manage-api #981（20261210 Release）をマージコミットでマージ。本番のデプロイは成功 |
+| 11:2x | バケット・テーブル（TTL）・関数 5 つ（ロールも）・アラーム・証跡を確かめた。作成用のロールの SES は `support@onboarding-app.io`・`onboarding-app.io` だけ allowed。タグ 5.133.0 |
+| 11:1x | manage-web #1299 を release へ squash マージ。#1301 が release と衝突した（#1299 を squash したため）。#1301 は #1299 の最新を含み、release の中身は #1299 の最新と同じだったので、release を取り込むマージ（中身は a2b5a19a2 のまま）を空さんの了承を得て push し、#1301 を squash マージ。release の中身がレビュー済みの #1301 と同じことを確かめた |
+| 11:2x | canvas に 1-2 の 1 行と 2-8 を足した。2-8 の対応の 3 に、ダウンロードが #manage-api-csv-download-prod にも通知されることを書き足した |
+| 11:20 | manage-web #1303（20261210 Release）をマージコミットでマージ。Chromatic・typecheck は通過。本番のデプロイは 11:29 に成功。タグ 7.131.0 |
+| 11:5x | 本番の確認。確認用ユーザー（一般ユーザー）でヘッドレスのブラウザを使うと、WAF の `AWS-AWSManagedRulesBotControlRuleSet` で止まる（3 件）。ヘッドありのブラウザで確かめた。結果は下 |
+
+本番の確認の結果（2026-12-10）
+
+| # | 結果 |
+|---|---|
+| 1 | OK。ガイドのタブに施策成果・ガイドレポート・カスタムイベントレポート・サイトアクセス・AI利用レポート・CSV出力、チャットのタブにサイトアクセス・AI利用レポート・CSV出力。6 画面とも開けた。ガイドレポートで目標の集計 API が 404 を返したが、391 に目標の集計データがないときのもともとの応答で、画面にエラーは出ない |
+| 2 | OK。チャットのタブに「レポート」がなく、`/ai/report` は 404 Not Found |
+| 3 | OK。受け付けの通知が出て一覧に作成中で並び、12 秒で自動で作成済みに変わった |
+| 4 | OK。作成用の Lambda のログは成功 1 件・SES の送信 1 件（MessageId あり）・ERROR 0 件 |
+| 5 | OK。ファイル名 `ログイン数-2026120400-2026121009.csv`、BOM あり、状態が「ダウンロード済み」に変わった。ファイルはすぐ消した |
+| 6 | OK。「CSVを削除しました。」が出て一覧から消えた |
+| 7 | OK。`/report` に「作成を開始」と一覧が出る |
+| 8 | 未実施。392 の施策はヒント 1 件とツアー 1 件で、ツアーは公開中のため「公開する」がなく、公開設定を開けなかった |
+| 9 | OK。注記の文言がある |
+| 10 | OK。ダウンロードの 9 秒後に #manage-api-csv-download-prod に通知。バケット `prod-onboarding-csv-export`、キーは `exports/` で始まり、署名したロールは `onboarding-csv-export-download-prod` |

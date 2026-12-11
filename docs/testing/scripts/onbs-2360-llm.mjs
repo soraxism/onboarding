@@ -23,22 +23,34 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { loadCredentials, ARTIFACT_DIR } from './lib/env.mjs'
+import { loadCredentials, loadPlaywright, ARTIFACT_DIR } from './lib/env.mjs'
 import {
   getEnv,
   launchBrowser,
+  applyBasicAuthByHost,
   loginToManage,
   blockSelfGuides,
   switchToProduct,
   buildTourName,
 } from './lib/manage.mjs'
 
-const envKey = 'dev'
+// 本番のリリース後の確認（P1〜P3）は `--env prod`（検証用プロダクト 391 / 392）
+const envKey = process.argv.includes('--env') ? process.argv[process.argv.indexOf('--env') + 1] : 'dev'
 const headless = !process.argv.includes('--headed')
 const cleanup = process.argv.includes('--cleanup')
 const probe = process.argv.includes('--probe')
 const enduser = process.argv.includes('--enduser')
 const dify = process.argv.includes('--dify')
+const useCdp = process.argv.includes('--cdp')
+
+/** chrome-agent につなぐ。browser.close() は接続を切るだけで Chrome は閉じない */
+const connectChromeAgent = async () => {
+  const { chromium } = loadPlaywright()
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9223', { timeout: 15000 })
+  const context = browser.contexts()[0]
+  await applyBasicAuthByHost(context, credentials)
+  return { browser, context }
+}
 // 表示条件。デモサイトをこのクエリ付きで開いたときだけ出る
 const DEMO_USER_ID = 'onbs2360'
 const productKey = process.argv.includes('--product')
@@ -480,11 +492,15 @@ const verifyDify = async (page, chatId) => {
 }
 
 const main = async () => {
-  const { browser, context } = await launchBrowser({ credentials: credentials.manage, headless })
+  // `--cdp`: ヘッドレスは WAF（Bot Control）にログインを止められるので、chrome-agent（127.0.0.1:9223）につなぐ
+  const { browser, context } = useCdp ? await connectChromeAgent() : await launchBrowser({ credentials: credentials.manage, headless })
   await blockSelfGuides(context, envKey)
   const page = await context.newPage()
   try {
-    await loginToManage(page, credentials.manage)
+    // chrome-agent にログインが残っていれば、ログイン画面はダッシュボードへ移る。そのときは入れ直さない
+    await page.goto(new URL('/dashboard', credentials.manage.url).href, { waitUntil: 'domcontentloaded' })
+    await page.waitForLoadState('networkidle').catch(() => {})
+    if (page.url().includes('/login')) await loginToManage(page, credentials.manage)
     log(`ログイン / 対象: ${product.label}（pid=${product.productId}）`)
     if (cleanup) {
       await doCleanup(page)
@@ -529,6 +545,7 @@ const main = async () => {
     await verifyModels(page, chatId, wsFrames, detail.llm_models)
   } finally {
     fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2))
+    if (useCdp) await page.close().catch(() => {})
     await browser.close()
   }
   console.log(`成果物: ${outDir}`)

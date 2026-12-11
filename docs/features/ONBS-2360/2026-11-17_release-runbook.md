@@ -52,3 +52,16 @@ UPDATE llm_models SET priority = priority - 2 ORDER BY priority ASC;
 UPDATE llm_models SET default_flag = 1 WHERE model = 'gpt-5.1';
 ALTER TABLE llm_models DROP PRIMARY KEY, ADD PRIMARY KEY (provider_code, model), DROP COLUMN reasoning_effort;
 ```
+
+## 結果（2026-12-11）
+
+| 順 | 対象 | 版 | 時刻 |
+| --- | --- | --- | --- |
+| 1 | Onboarding-AI-API | 1.9.0（CodeRabbit の設定 ONBS-2484・ONBS-2490 も同梱） | 19:32 デプロイ完了 |
+| 2 | DB マイグレーション＋gpt-4.1・gpt-5 の無効化 | — | 20:55 ごろ（空さんが適用） |
+| 3 | onboarding-manage-api | 5.137.0 | 21:02 デプロイ完了 |
+| 4 | onboarding-manage-web | 7.134.0 | 21:12 デプロイ完了 |
+
+本番での確認はテスト項目書の P1〜P3。
+AI-API の main へのマージで develop が main に戻り、develop にだけあった ONBS-1902 が外れた。渡辺さんに再マージを依頼した（#ワークフロー_ナレッジ基盤作成pj_atlas）。
+

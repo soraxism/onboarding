@@ -43,6 +43,8 @@ UPDATE llm_models SET is_available = 0 WHERE provider_code = 'openai' AND model 
 
 **適用前に、本番の既定（`SELECT model FROM llm_models WHERE default_flag = 1`）を控えておく。** 戻すときに使う。
 
+2026-12-11 の適用前の本番（readonly で確認）: gpt-5.1（priority 5・既定）/ gpt-5（6）/ gpt-4.1（7）が利用可能、gpt-4o（8）が利用不可。`reasoning_effort` のカラムは無い。
+
 ```sql
 DELETE FROM llm_models WHERE model = 'gpt-6.1-terra';
 UPDATE llm_models SET priority = priority - 2 ORDER BY priority ASC;

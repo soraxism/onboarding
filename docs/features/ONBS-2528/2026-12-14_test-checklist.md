@@ -13,11 +13,22 @@ AI チャット編集の「詳細設定 > AIモデル」の表記を、「推論
 
 | # | 項目 | 期待 | 結果 |
 |---|---|---|---|
-| D1 | 新規作成したチャットの AI モデルの表示 | gpt-6.1-terra（スピード重視）。`data.llm` は `{model: gpt-6.1-terra, reasoning_effort: none}` || gpt-6.1-terra（スピード重視）・`data.llm` も一致 ✅ |
-| D2 | 選択肢の並びと表記 | `llm_models` の利用可能なモデルを priority 順に。`none` は（スピード重視）、`medium` は（複雑な処理向け）、空はモデル名だけ。「推論なし」「推論あり」が残っていない || gpt-6.1-terra（スピード重視）/ gpt-6.1-terra（複雑な処理向け）/ gpt-5.1 / gpt-5 / gpt-4.1。「推論」の語なし ✅（dev は gpt-5・gpt-4.1 がまだ選べる） |
-| D3 | 「gpt-6.1-terra（複雑な処理向け）」を選ぶ | PATCH 200・`options` が `{model: gpt-6.1-terra, reasoning_effort: medium}`。開き直しても表示が「（複雑な処理向け）」 || PATCH 200・options 一致・開き直しても「（複雑な処理向け）」 ✅ |
-| D4 | 「gpt-6.1-terra（スピード重視）」に戻す | PATCH 200・`options` が `{model: gpt-6.1-terra, reasoning_effort: none}`。開き直しても表示が「（スピード重視）」 || PATCH 200・options 一致・開き直しても「（スピード重視）」 ✅ |
-| D5 | 確認後に作ったチャットを消した | 一覧に残っていない || `--cleanup` で削除。残り 0 件 ✅ |
+| D1 | 新規作成したチャットの AI モデルの表示 | gpt-6.1-terra（スピード重視）。`data.llm` は `{model: gpt-6.1-terra, reasoning_effort: none}` | gpt-6.1-terra（スピード重視）・`data.llm` も一致 ✅ |
+| D2 | 選択肢の並びと表記 | `llm_models` の利用可能なモデルを priority 順に。`none` は（スピード重視）、`medium` は（複雑な処理向け）、空はモデル名だけ。「推論なし」「推論あり」が残っていない | gpt-6.1-terra（スピード重視）/ gpt-6.1-terra（複雑な処理向け）/ gpt-5.1 / gpt-5 / gpt-4.1。「推論」の語なし ✅（dev は gpt-5・gpt-4.1 がまだ選べる） |
+| D3 | 「gpt-6.1-terra（複雑な処理向け）」を選ぶ | PATCH 200・`options` が `{model: gpt-6.1-terra, reasoning_effort: medium}`。開き直しても表示が「（複雑な処理向け）」 | PATCH 200・options 一致・開き直しても「（複雑な処理向け）」 ✅ |
+| D4 | 「gpt-6.1-terra（スピード重視）」に戻す | PATCH 200・`options` が `{model: gpt-6.1-terra, reasoning_effort: none}`。開き直しても表示が「（スピード重視）」 | PATCH 200・options 一致・開き直しても「（スピード重視）」 ✅ |
+| D5 | 確認後に作ったチャットを消した | 一覧に残っていない | `--cleanup` で削除。残り 0 件 ✅ |
+| D6 | 選んだ表記がセレクタの中で切れない（1 回目の確認で見つけて足した項目） | 途中で切れない・一覧で折り返さない | 幅の直し（300px）を develop へ入れ直したあと、切れず・折り返さないことを画面で確かめた ✅ |
+
+## 結果
+
+2026-12-14 実施。全項目を満たした。
+
+- 1 回目（表記だけを変えた版）で D1〜D5 は通ったが、セレクタが共通の既定の幅（200px）のままで、「gpt-6.1-terra（スピード…」と途中で切れ、一覧でも 2 行に折り返していた。
+  前の表記（推論なし）はちょうど収まっていた。AI モデルの欄だけ 300px にし、E2E にも「切れない」ことの確認を足した（幅の指定を外すと落ちることを確かめた）
+- 2 回目（幅の直しを入れた版）で D1〜D6 を通した
+- 作ったもの: AI チャット 2 件（1 回目・2 回目に 1 件ずつ）。どちらも確認後に削除した
+- 成果物: `docs/testing/artifacts/20261214052956_onbs-2528-dev/`（1 回目）、`docs/testing/artifacts/20261214054740_onbs-2528-dev/`（2 回目）
 
 ## 本番（リリース後）
 

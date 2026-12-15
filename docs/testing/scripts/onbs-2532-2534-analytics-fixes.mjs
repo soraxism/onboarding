@@ -10,7 +10,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { loadCredentials, ARTIFACT_DIR } from './lib/env.mjs'
-import { getEnv, launchBrowser, loginToManage, switchToProduct } from './lib/manage.mjs'
+import { blockSelfGuides, getEnv, launchBrowser, loginToManage, switchToProduct } from './lib/manage.mjs'
 
 setTimeout(() => {
   console.error('タイムアウト')
@@ -34,6 +34,8 @@ const record = (id, ok, detail) => {
 }
 
 const { browser, context } = await launchBrowser({ credentials: credentials.manage, headless: false })
+// 本番の管理画面には自社のお知らせのポップアップが出て、押下をふさぐので止める
+await blockSelfGuides(context, envKey)
 const page = await context.newPage()
 const shoot = (name) => page.screenshot({ path: path.join(outDir, `${name}.png`) })
 const manageUrl = (p) => new URL(p, credentials.manage.url).href

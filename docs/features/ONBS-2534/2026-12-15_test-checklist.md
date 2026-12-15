@@ -19,3 +19,7 @@
 | 3 | 2 のカードのメニューから「紐づけを解除する」 | 削除の API が 2xx を返し、カードが消える（確認のための紐づけを残さない） | OK（削除の API が 204、カードは 0 枚。確認のための紐づけは残っていない） |
 
 確認のスクリプトは `docs/testing/scripts/onbs-2532-2534-analytics-fixes.mjs`。
+
+## 本番の確認
+
+本番の検証用プロダクト 392・391 にはカスタムイベントが無く、紐づけを試せなかった。紐づけの作成と解除の経路は dev で通している。本番の Lambda（`mngV1GuideCustomEventLinks-prod`、12/15 15:57 に更新）のコードで、`VALID_OUTCOME_WINDOW_SECONDS` と `validate_post.json` の `allowed` に 43200 が入っていることを確かめた。

@@ -8,6 +8,8 @@
 | カスタムイベントレポート | `2026-12-10_help-spec-custom-event-report.md` |
 | サイトアクセス | `2026-12-10_help-spec-site-access.md` |
 | CSV出力 | `2026-12-10_help-spec-csv-export.md` |
+| 施策成果 | `2026-12-15_help-spec-guide-outcome.md`（2026-12-15 追加） |
+| AI利用レポート | `2026-12-15_help-spec-ai-usage-report.md`（2026-12-15 追加） |
 
 各ファイルの最後の「ヘルプには載せない社内向けの補足」は、問い合わせに答えるときの参考で、ヘルプページには載せない。
 

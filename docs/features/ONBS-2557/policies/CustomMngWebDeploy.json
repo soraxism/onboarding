@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadBuildOutput",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": [
+        "arn:aws:s3:::dev-onboarding-manage-web/*",
+        "arn:aws:s3:::prod-onboarding-manage-web/*"
+      ]
+    },
+    {
+      "Sid": "InvalidateCache",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateInvalidation",
+      "Resource": [
+        "arn:aws:cloudfront::091413534636:distribution/E3L8Y9HPAAUGWB",
+        "arn:aws:cloudfront::091413534636:distribution/E3IHT99RIM48OB"
+      ]
+    }
+  ]
+}

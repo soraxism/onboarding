@@ -1,0 +1,207 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFormationStacks",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet",
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:CreateStack",
+        "cloudformation:UpdateStack",
+        "cloudformation:DeleteStack",
+        "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:DescribeStackResource",
+        "cloudformation:DescribeStackResources",
+        "cloudformation:ListStackResources",
+        "cloudformation:GetTemplate",
+        "cloudformation:GetTemplateSummary"
+      ],
+      "Resource": [
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/onboarding-manage-*/*",
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/onboarding-ext-editor-api-*/*",
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/onboarding-ext-viewer-api-*/*",
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/manage-sync-guide-*/*"
+      ]
+    },
+    {
+      "Sid": "CloudFormationValidate",
+      "Effect": "Allow",
+      "Action": "cloudformation:ValidateTemplate",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DeploymentBuckets",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::onboarding-manage-*-serverlessdeploymentbuck*",
+        "arn:aws:s3:::onboarding-ext-*-serverlessdeploymentbuck*",
+        "arn:aws:s3:::manage-sync-guide-*-serverlessdeploymentbucket-*"
+      ]
+    },
+    {
+      "Sid": "LambdaFunctionsAndLayers",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:Get*",
+        "lambda:List*",
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:DeleteFunction",
+        "lambda:PublishVersion",
+        "lambda:AddPermission",
+        "lambda:RemovePermission",
+        "lambda:PutFunctionConcurrency",
+        "lambda:DeleteFunctionConcurrency",
+        "lambda:PutFunctionEventInvokeConfig",
+        "lambda:UpdateFunctionEventInvokeConfig",
+        "lambda:DeleteFunctionEventInvokeConfig",
+        "lambda:PutRuntimeManagementConfig",
+        "lambda:PublishLayerVersion",
+        "lambda:DeleteLayerVersion",
+        "lambda:TagResource",
+        "lambda:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:extEditorApi*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:extViewerApi*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:mngV1*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:mngV2*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:v1OnbBatch*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:securityMonitor*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:layer:mngV1*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:layer:batchCustomLayer-*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:layer:v1BatchLayer-*"
+      ]
+    },
+    {
+      "Sid": "EventSourceMappings",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateEventSourceMapping",
+        "lambda:UpdateEventSourceMapping",
+        "lambda:DeleteEventSourceMapping",
+        "lambda:GetEventSourceMapping",
+        "lambda:ListEventSourceMappings"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PublicLayer",
+      "Effect": "Allow",
+      "Action": "lambda:GetLayerVersion",
+      "Resource": "arn:aws:lambda:ap-northeast-1:770693421928:layer:Klayers-p311-pandas:*"
+    },
+    {
+      "Sid": "PassLambdaRoles",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "arn:aws:iam::091413534636:role/lambda-api-default",
+        "arn:aws:iam::091413534636:role/lambda-api-default-websocket",
+        "arn:aws:iam::091413534636:role/onboarding-csv-export-*",
+        "arn:aws:iam::091413534636:role/onboarding-security-monitor-*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "lambda.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "VpcLookup",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeNetworkInterfaces"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "LogGroups",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource",
+        "logs:TagLogGroup",
+        "logs:UntagLogGroup",
+        "logs:ListTagsForResource",
+        "logs:ListTagsLogGroup",
+        "logs:PutMetricFilter",
+        "logs:DeleteMetricFilter",
+        "logs:DescribeMetricFilters"
+      ],
+      "Resource": [
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/extEditorApi*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/extViewerApi*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/mngV1*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/mngV2*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/v1OnbBatch*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/securityMonitor*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/websocket/manage-sync-guide-*"
+      ]
+    },
+    {
+      "Sid": "DescribeLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "logs:DescribeResourcePolicies",
+        "logs:DescribeIndexPolicies"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ApiGatewayApis",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:GET",
+        "apigateway:POST",
+        "apigateway:PUT",
+        "apigateway:PATCH",
+        "apigateway:DELETE"
+      ],
+      "Resource": [
+        "arn:aws:apigateway:ap-northeast-1::/restapis/1isjga2667",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/1isjga2667/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/dok86tbt9k",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/dok86tbt9k/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/inpz46urdb",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/inpz46urdb/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/na34r1ebwb",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/na34r1ebwb/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t2fu8aq041",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t2fu8aq041/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/y8ozzf8hfb",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/y8ozzf8hfb/*",
+        "arn:aws:apigateway:ap-northeast-1::/apis/r1mhg632u3",
+        "arn:aws:apigateway:ap-northeast-1::/apis/r1mhg632u3/*",
+        "arn:aws:apigateway:ap-northeast-1::/apis/sl3su33zt4",
+        "arn:aws:apigateway:ap-northeast-1::/apis/sl3su33zt4/*",
+        "arn:aws:apigateway:ap-northeast-1::/tags/*"
+      ]
+    },
+    {
+      "Sid": "ApiGatewayList",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:ap-northeast-1::/restapis",
+        "arn:aws:apigateway:ap-northeast-1::/apis",
+        "arn:aws:apigateway:ap-northeast-1::/account"
+      ]
+    }
+  ]
+}

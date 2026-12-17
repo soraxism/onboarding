@@ -1,0 +1,169 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFormationStacks",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet",
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:CreateStack",
+        "cloudformation:UpdateStack",
+        "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:DescribeStackResource",
+        "cloudformation:DescribeStackResources",
+        "cloudformation:ListStackResources",
+        "cloudformation:GetTemplate"
+      ],
+      "Resource": [
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/onboarding-ai-server-dev/*",
+        "arn:aws:cloudformation:ap-northeast-1:091413534636:stack/onboarding-ai-server-prod/*"
+      ]
+    },
+    {
+      "Sid": "CloudFormationValidate",
+      "Effect": "Allow",
+      "Action": "cloudformation:ValidateTemplate",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DeploymentBucket",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::onboarding-ai-server-dev-serverlessdeploymentbuck*",
+        "arn:aws:s3:::onboarding-ai-server-prod-serverlessdeploymentbuck*"
+      ]
+    },
+    {
+      "Sid": "LambdaFunctionsAndLayers",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:Get*",
+        "lambda:List*",
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:DeleteFunction",
+        "lambda:PublishVersion",
+        "lambda:AddPermission",
+        "lambda:RemovePermission",
+        "lambda:PutFunctionConcurrency",
+        "lambda:DeleteFunctionConcurrency",
+        "lambda:PutFunctionEventInvokeConfig",
+        "lambda:UpdateFunctionEventInvokeConfig",
+        "lambda:DeleteFunctionEventInvokeConfig",
+        "lambda:PutRuntimeManagementConfig",
+        "lambda:PublishLayerVersion",
+        "lambda:DeleteLayerVersion",
+        "lambda:TagResource",
+        "lambda:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:lambda:ap-northeast-1:091413534636:function:aiServer*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:layer:aiServerExternalLibs-*",
+        "arn:aws:lambda:ap-northeast-1:091413534636:layer:aiServerCustomLibs-*"
+      ]
+    },
+    {
+      "Sid": "PassLambdaRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::091413534636:role/lambda-api-default-websocket",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "lambda.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ReadLambdaRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::091413534636:role/lambda-api-default-websocket"
+    },
+    {
+      "Sid": "VpcLookup",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeNetworkInterfaces"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "LogGroups",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource",
+        "logs:TagLogGroup",
+        "logs:UntagLogGroup",
+        "logs:ListTagsForResource",
+        "logs:ListTagsLogGroup"
+      ],
+      "Resource": [
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/lambda/aiServer*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/api-gateway/onboarding-ai-server-*",
+        "arn:aws:logs:ap-northeast-1:091413534636:log-group:/aws/websocket/onboarding-ai-server-*"
+      ]
+    },
+    {
+      "Sid": "DescribeLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "logs:DescribeResourcePolicies",
+        "logs:DescribeIndexPolicies"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ApiGatewayApis",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:GET",
+        "apigateway:POST",
+        "apigateway:PUT",
+        "apigateway:PATCH",
+        "apigateway:DELETE"
+      ],
+      "Resource": [
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t19v4xsp99",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t19v4xsp99/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/eob6cmb4v8",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/eob6cmb4v8/*",
+        "arn:aws:apigateway:ap-northeast-1::/apis/ehcx3t1dvd",
+        "arn:aws:apigateway:ap-northeast-1::/apis/ehcx3t1dvd/*",
+        "arn:aws:apigateway:ap-northeast-1::/apis/8hb23gp5n5",
+        "arn:aws:apigateway:ap-northeast-1::/apis/8hb23gp5n5/*",
+        "arn:aws:apigateway:ap-northeast-1::/tags/*"
+      ]
+    },
+    {
+      "Sid": "ApiGatewayList",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:ap-northeast-1::/restapis",
+        "arn:aws:apigateway:ap-northeast-1::/apis",
+        "arn:aws:apigateway:ap-northeast-1::/account"
+      ]
+    }
+  ]
+}

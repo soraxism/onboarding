@@ -1,0 +1,187 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ServiceRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:ListRoleTags"
+      ],
+      "Resource": [
+        "arn:aws:iam::091413534636:role/onboarding-csv-export-*",
+        "arn:aws:iam::091413534636:role/onboarding-security-monitor-*"
+      ]
+    },
+    {
+      "Sid": "ReadSharedRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": [
+        "arn:aws:iam::091413534636:role/lambda-api-default",
+        "arn:aws:iam::091413534636:role/lambda-api-default-websocket"
+      ]
+    },
+    {
+      "Sid": "CsvExportJobsTable",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Describe*",
+        "dynamodb:List*",
+        "dynamodb:CreateTable",
+        "dynamodb:UpdateTable",
+        "dynamodb:UpdateTimeToLive",
+        "dynamodb:UpdateContinuousBackups",
+        "dynamodb:TagResource",
+        "dynamodb:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-northeast-1:091413534636:table/csv_export_jobs_*"
+      ]
+    },
+    {
+      "Sid": "CsvDownloadTrail",
+      "Effect": "Allow",
+      "Action": [
+        "cloudtrail:GetTrail",
+        "cloudtrail:GetTrailStatus",
+        "cloudtrail:CreateTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:StartLogging",
+        "cloudtrail:GetEventSelectors",
+        "cloudtrail:PutEventSelectors",
+        "cloudtrail:GetInsightSelectors",
+        "cloudtrail:PutInsightSelectors",
+        "cloudtrail:AddTags",
+        "cloudtrail:RemoveTags",
+        "cloudtrail:ListTags"
+      ],
+      "Resource": "arn:aws:cloudtrail:ap-northeast-1:091413534636:trail/onboarding-csv-download-*"
+    },
+    {
+      "Sid": "DescribeTrails",
+      "Effect": "Allow",
+      "Action": "cloudtrail:DescribeTrails",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ResourceBuckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:ListBucket",
+        "s3:GetBucket*",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetAnalyticsConfiguration",
+        "s3:GetIntelligentTieringConfiguration",
+        "s3:GetInventoryConfiguration",
+        "s3:GetMetricsConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:PutBucket*",
+        "s3:DeleteBucketPolicy",
+        "s3:PutLifecycleConfiguration",
+        "s3:PutEncryptionConfiguration"
+      ],
+      "Resource": [
+        "arn:aws:s3:::dev-onboarding-csv-export",
+        "arn:aws:s3:::dev-onboarding-csv-download-trail",
+        "arn:aws:s3:::prod-onboarding-csv-export",
+        "arn:aws:s3:::prod-onboarding-csv-download-trail"
+      ]
+    },
+    {
+      "Sid": "EventRules",
+      "Effect": "Allow",
+      "Action": [
+        "events:DescribeRule",
+        "events:PutRule",
+        "events:DeleteRule",
+        "events:EnableRule",
+        "events:DisableRule",
+        "events:PutTargets",
+        "events:RemoveTargets",
+        "events:ListTargetsByRule",
+        "events:TagResource",
+        "events:UntagResource",
+        "events:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:events:ap-northeast-1:091413534636:rule/onboarding-manage-*",
+        "arn:aws:events:ap-northeast-1:091413534636:rule/v1OnbBatch*"
+      ]
+    },
+    {
+      "Sid": "Alarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:ap-northeast-1:091413534636:alarm:[DEV]*",
+        "arn:aws:cloudwatch:ap-northeast-1:091413534636:alarm:[PROD]*"
+      ]
+    },
+    {
+      "Sid": "DescribeAlarms",
+      "Effect": "Allow",
+      "Action": "cloudwatch:DescribeAlarms",
+      "Resource": "*"
+    },
+    {
+      "Sid": "WafAssociation",
+      "Effect": "Allow",
+      "Action": [
+        "wafv2:AssociateWebACL",
+        "wafv2:DisassociateWebACL",
+        "wafv2:GetWebACLForResource",
+        "wafv2:GetWebACL"
+      ],
+      "Resource": [
+        "arn:aws:wafv2:ap-northeast-1:091413534636:regional/webacl/ag-onboarding-manage-api-*/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/1isjga2667/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/dok86tbt9k/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/inpz46urdb/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/na34r1ebwb/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t2fu8aq041/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/y8ozzf8hfb/stages/*"
+      ]
+    },
+    {
+      "Sid": "WafSetOnStage",
+      "Effect": "Allow",
+      "Action": "apigateway:SetWebACL",
+      "Resource": [
+        "arn:aws:apigateway:ap-northeast-1::/restapis/1isjga2667/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/dok86tbt9k/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/inpz46urdb/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/na34r1ebwb/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/t2fu8aq041/stages/*",
+        "arn:aws:apigateway:ap-northeast-1::/restapis/y8ozzf8hfb/stages/*"
+      ]
+    }
+  ]
+}

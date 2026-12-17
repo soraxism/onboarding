@@ -1,5 +1,7 @@
 # 当社提供サービスの点検手順書（たたき台）
 
+> **2026-12-17: 正本を Notion「STANDS 情報管理」の「既存機能の点検の手順」（https://app.notion.com/p/4391e89fd74b81d0a980d7794a767136）へ移した。** このファイルは作ったときの記録として残し、以後は直さない。【要確認】は Notion 側で決めた値にしてある。
+
 - Jira: ONBS-2273
 - 根拠: 情報セキュリティ管理規程 5.36（当社提供サービス）の改定案（[2026-11-25_kitei-amendment-draft.md](./2026-11-25_kitei-amendment-draft.md)）
 - 点検の観点（チェックリスト）: [2026-11-19_kitei-controls-criteria.md](./2026-11-19_kitei-controls-criteria.md) の【確定】の適合基準
